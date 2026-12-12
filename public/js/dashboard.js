@@ -651,10 +651,20 @@ async function loadLibrary() {
     });
 
     try {
-        const data = await apiRequest(`/api/library?${params.toString()}`);
+        const [data, loanData] = await Promise.all([
+            apiRequest(`/api/library?${params.toString()}`),
+            apiRequest("/api/library/loans")
+        ]);
         fillSelectOptions(document.getElementById("libSubjectSelect"), data.subjects);
         fillSelectOptions(document.getElementById("libBranchSelect"), data.branches);
         fillSelectOptions(document.getElementById("libAvailSelect"), data.availabilityOptions);
+
+        const activeLoanByBook = new Map();
+        (loanData.loans || []).forEach((l) => {
+            if ((l.status === "Requested" || l.status === "Issued") && !activeLoanByBook.has(l.book_id)) {
+                activeLoanByBook.set(l.book_id, l);
+            }
+        });
 
         const grid = document.getElementById("libraryBooksGrid");
         grid.innerHTML = "";
@@ -673,18 +683,45 @@ async function loadLibrary() {
                 card.appendChild(el("p", "", `${b.author} • ${b.edition} • ISBN: ${b.isbn || "N/A"}`)).style.cssText = "font-size:0.82rem; color:var(--text-muted); margin:4px 0;";
                 card.appendChild(el("div", "alert alert-info", `Section: ${b.block} • Shelf ${b.shelf_no}, Rack ${b.rack_no}`)).style.margin = "8px 0";
                 const cardActions = el("div", "");
-                cardActions.style.cssText = "display:flex; gap:8px; flex-wrap:wrap;";
-                const reqBtn = el("button", "btn btn-primary btn-sm", "Request Book");
-                reqBtn.addEventListener("click", async () => {
-                    try {
-                        const r = await apiRequest("/api/library/requests", { method: "POST", body: JSON.stringify({ bookId: b.id }) });
-                        showToast(r.message);
-                        loadLibrary();
-                    } catch (err) {
-                        showToast(err.message, "error");
-                    }
-                });
-                cardActions.appendChild(reqBtn);
+                cardActions.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; align-items:center;";
+
+                const activeLoan = activeLoanByBook.get(b.id);
+                if (activeLoan?.status === "Requested") {
+                    cardActions.appendChild(el("span", "pill pill-amber", "Request Pending"));
+                    const cancelBtn = el("button", "btn btn-danger btn-sm", "Cancel Request");
+                    cancelBtn.addEventListener("click", async () => {
+                        cancelBtn.disabled = true;
+                        cancelBtn.textContent = "Cancelling...";
+                        try {
+                            const r = await apiRequest(`/api/library/requests/${encodeURIComponent(b.id)}`, { method: "DELETE" });
+                            showToast(r.message || "Book request cancelled.", "info");
+                            loadLibrary();
+                        } catch (err) {
+                            showToast(err.message, "error");
+                            cancelBtn.disabled = false;
+                            cancelBtn.textContent = "Cancel Request";
+                        }
+                    });
+                    cardActions.appendChild(cancelBtn);
+                } else if (activeLoan?.status === "Issued") {
+                    cardActions.appendChild(el("span", "pill pill-emerald", `Issued to You${activeLoan.due_date ? ` • Due ${activeLoan.due_date}` : ""}`));
+                } else {
+                    const reqBtn = el("button", "btn btn-primary btn-sm", "Request Book");
+                    reqBtn.addEventListener("click", async () => {
+                        reqBtn.disabled = true;
+                        reqBtn.textContent = "Requesting...";
+                        try {
+                            const r = await apiRequest("/api/library/requests", { method: "POST", body: JSON.stringify({ bookId: b.id }) });
+                            showToast(r.message);
+                            loadLibrary();
+                        } catch (err) {
+                            showToast(err.message, "error");
+                            reqBtn.disabled = false;
+                            reqBtn.textContent = "Request Book";
+                        }
+                    });
+                    cardActions.appendChild(reqBtn);
+                }
 
                 if (["admin", "librarian"].includes(state.user?.role)) {
                     const editBkBtn = el("button", "btn btn-secondary btn-sm", "Edit Book");
@@ -696,7 +733,6 @@ async function loadLibrary() {
             });
         }
 
-        const loanData = await apiRequest("/api/library/loans");
         const loansEl = document.getElementById("myLoansList");
         loansEl.innerHTML = "";
         if (!loanData.loans.length) {
@@ -704,7 +740,26 @@ async function loadLibrary() {
         } else {
             loanData.loans.forEach((l) => {
                 const row = el("div", "alert alert-info");
-                row.textContent = `[${l.status}] ${l.title} (${l.book_code}) • Shelf ${l.shelf_no}, Rack ${l.rack_no} ${l.due_date ? `• Due Date: ${l.due_date}` : ""}`;
+                row.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;";
+                const txt = el("span", "", `[${l.status}] ${l.title} (${l.book_code}) • Shelf ${l.shelf_no}, Rack ${l.rack_no} ${l.due_date ? `• Due Date: ${l.due_date}` : ""}`);
+                row.appendChild(txt);
+                if (l.status === "Requested") {
+                    const cBtn = el("button", "btn btn-danger btn-sm", "Cancel Request");
+                    cBtn.addEventListener("click", async () => {
+                        cBtn.disabled = true;
+                        cBtn.textContent = "Cancelling...";
+                        try {
+                            const r = await apiRequest(`/api/library/loans/${encodeURIComponent(l.id)}`, { method: "DELETE" });
+                            showToast(r.message || "Book request cancelled.", "info");
+                            loadLibrary();
+                        } catch (err) {
+                            showToast(err.message, "error");
+                            cBtn.disabled = false;
+                            cBtn.textContent = "Cancel Request";
+                        }
+                    });
+                    row.appendChild(cBtn);
+                }
                 loansEl.appendChild(row);
             });
         }

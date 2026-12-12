@@ -122,15 +122,54 @@ router.post("/requests", (req, res) => {
         userId: req.user.id,
         type: "library",
         title: "Book Request Placed",
-        message: `Requested "${book.title}" — ${book.block}, ${book.floor}, Shelf ${book.shelf_no}, Rack ${book.rack_no}.`,
+        message: `Requested "${book.title}" — ${book.block}, Shelf ${book.shelf_no}, Rack ${book.rack_no}.`,
         linkSection: "library"
     });
 
     return res.status(201).json({
         success: true,
-        message: `Book request submitted for ${book.title}. Location: ${book.block}, ${book.floor}, Shelf ${book.shelf_no}, Rack ${book.rack_no}.`,
+        message: `Book request submitted for ${book.title}. Location: ${book.block}, Shelf ${book.shelf_no}, Rack ${book.rack_no}.`,
         loanId
     });
+});
+
+function cancelPendingLoanRecord(db, user, loan) {
+    if (!loan) {
+        return { status: 404, body: { success: false, error: "Book request not found." } };
+    }
+    if (loan.user_id !== user.id) {
+        return { status: 403, body: { success: false, error: "You can only cancel your own book requests." } };
+    }
+    if (loan.status !== "Requested") {
+        return { status: 400, body: { success: false, error: `Cannot cancel request with status '${loan.status}'.` } };
+    }
+
+    db.prepare("DELETE FROM book_loans WHERE id = ? AND user_id = ?").run(loan.id, user.id);
+    logAudit({
+        actorId: user.id,
+        actorRole: user.role,
+        action: "CANCEL_BOOK_REQUEST",
+        entityType: "book_loan",
+        entityId: loan.id
+    });
+
+    return { status: 200, body: { success: true, message: "Book request cancelled.", loanId: loan.id } };
+}
+
+router.delete("/requests/:bookId", (req, res) => {
+    const db = getDb();
+    const loan = db
+        .prepare("SELECT * FROM book_loans WHERE book_id = ? AND user_id = ? AND status = 'Requested' ORDER BY requested_at DESC LIMIT 1")
+        .get(req.params.bookId, req.user.id);
+    const result = cancelPendingLoanRecord(db, req.user, loan);
+    return res.status(result.status).json(result.body);
+});
+
+router.delete("/loans/:loanId", (req, res) => {
+    const db = getDb();
+    const loan = db.prepare("SELECT * FROM book_loans WHERE id = ?").get(req.params.loanId);
+    const result = cancelPendingLoanRecord(db, req.user, loan);
+    return res.status(result.status).json(result.body);
 });
 
 router.patch("/loans/:loanId", requireRoles("librarian", "admin"), (req, res) => {
