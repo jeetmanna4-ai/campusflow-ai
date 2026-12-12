@@ -1,5 +1,16 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
 [build]
   publish = "public"
+  command = "node -e \"console.log('CampusFlow AI Netlify bundle ready')\""
+
+[build.environment]
+  NODE_VERSION = "24"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  included_files = ["public/index.html", "public/dashboard.html"]
 
 [[redirects]]
   from = "/dashboard"

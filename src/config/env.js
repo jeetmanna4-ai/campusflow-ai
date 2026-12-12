@@ -1,11 +1,21 @@
 import dotenv from "dotenv";
 import crypto from "crypto";
+import fs from "fs";
+import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const ROOT_DIR = path.resolve(__dirname, "../..");
+const candidateRoot = path.resolve(__dirname, "../..");
+const ROOT_DIR = fs.existsSync(path.join(candidateRoot, "public"))
+    ? candidateRoot
+    : process.cwd();
+const IS_SERVERLESS = Boolean(
+    process.env.NETLIFY ||
+    process.env.AWS_LAMBDA_FUNCTION_NAME ||
+    process.env.LAMBDA_TASK_ROOT
+);
 
 const envResult = dotenv.config({
     path: path.join(ROOT_DIR, ".env"),
@@ -49,7 +59,12 @@ const SMS_WEBHOOK_URL = process.env.SMS_WEBHOOK_URL?.trim() || "";
 
 export const ENV = Object.freeze({
     ROOT_DIR,
-    DB_PATH: process.env.DB_PATH?.trim() || path.join(ROOT_DIR, "data", "campusflow.db"),
+    IS_SERVERLESS,
+    DB_PATH:
+        process.env.DB_PATH?.trim() ||
+        (IS_SERVERLESS
+            ? path.join(os.tmpdir(), "campusflow.db")
+            : path.join(ROOT_DIR, "data", "campusflow.db")),
     PORT,
     HOST,
     NODE_ENV,

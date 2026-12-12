@@ -1,5 +1,6 @@
 import express from "express";
 import crypto from "crypto";
+import { ENV } from "../config/env.js";
 import { getDb } from "../db/database.js";
 import { requireAuthApi, requireRoles } from "../middleware/auth.js";
 import { logAudit } from "../services/auditService.js";
@@ -154,10 +155,17 @@ router.get("/notifications/stream", (req, res) => {
     res.writeHead(200, {
         "Content-Type": "text/event-stream",
         "Cache-Control": "no-cache, no-transform",
-        Connection: "keep-alive",
+        Connection: ENV.IS_SERVERLESS ? "close" : "keep-alive",
         "X-Accel-Buffering": "no"
     });
     res.flushHeaders?.();
+
+    if (ENV.IS_SERVERLESS) {
+        const snapshot = getNotificationSnapshot(req.user.id);
+        res.write(`retry: 12000\nevent: notifications\ndata: ${JSON.stringify(snapshot)}\n\n`);
+        return res.end();
+    }
+
     const unsubscribe = registerSseClient(req.user.id, res);
     req.on("close", unsubscribe);
 });
