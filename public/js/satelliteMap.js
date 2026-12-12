@@ -1,7 +1,7 @@
 /**
- * Fixed 3D Campus Building Viewer (JNCT College).
- * Keeps the transparent 3D JNCT building completely still in one locked 3D position
- * with dedicated +, -, Reset, and Fullscreen zoom controls (no hover tilt or drag movement).
+ * Lightweight Interactive Campus Schematic Map (JNCT College).
+ * Provides dedicated +, -, Reset, and Fullscreen zoom controls plus clickable block details
+ * without loading heavy campus building images.
  */
 export function initSatelliteCampusExplorer() {
     const viewState = {
@@ -13,13 +13,16 @@ export function initSatelliteCampusExplorer() {
     const world = document.getElementById("satWorld");
     const zoomLabel = document.getElementById("satZoomLabel");
     const fullscreenBtn = document.getElementById("satFullscreenBtn");
+    const blockNameEl = document.getElementById("satBlockName");
+    const blockCatEl = document.getElementById("satBlockCategory");
+    const blockDescEl = document.getElementById("satBlockDesc");
 
     if (!viewport || !world) {
         return { load() {} };
     }
 
     function applyTransform() {
-        world.style.transform = `perspective(1200px) rotateX(6deg) rotateY(0deg) scale(${viewState.zoom})`;
+        world.style.transform = `scale(${viewState.zoom})`;
         if (zoomLabel) {
             zoomLabel.textContent = `${Math.round(viewState.zoom * 100)}% Zoom`;
         }
@@ -38,6 +41,17 @@ export function initSatelliteCampusExplorer() {
     document.getElementById("satZoomIn")?.addEventListener("click", () => zoomBy(0.16));
     document.getElementById("satZoomOut")?.addEventListener("click", () => zoomBy(-0.16));
     document.getElementById("satResetBtn")?.addEventListener("click", resetView);
+
+    const blocks = world.querySelectorAll("[data-campus-block]");
+    blocks.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            blocks.forEach((b) => b.classList.remove("selected"));
+            btn.classList.add("selected");
+            if (blockNameEl) blockNameEl.textContent = btn.dataset.campusBlock || "Campus Zone";
+            if (blockCatEl) blockCatEl.textContent = btn.dataset.cat || "Campus";
+            if (blockDescEl) blockDescEl.textContent = btn.dataset.desc || "";
+        });
+    });
 
     fullscreenBtn?.addEventListener("click", async () => {
         const isNativeFull = document.fullscreenElement === stageCard;

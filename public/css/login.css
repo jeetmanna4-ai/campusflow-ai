@@ -255,7 +255,7 @@
     font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all var(--ease);
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
 .auth-tab-btn.active {
@@ -371,7 +371,7 @@
     border: 1px solid var(--border-soft);
     background: var(--surface-soft);
     cursor: pointer;
-    transition: all var(--ease);
+    transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
 }
 
 .role-chip-btn:hover {

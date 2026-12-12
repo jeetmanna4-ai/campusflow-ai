@@ -138,7 +138,19 @@ const closeMenu = () => {
 document.getElementById("closeSidebarBtn").addEventListener("click", closeMenu);
 backdrop.addEventListener("click", closeMenu);
 
-function switchSection(section) {
+const SECTION_STORAGE_KEY = "campusflow_active_section";
+
+function resolveInitialSection() {
+    const hashSection = (window.location.hash || "").replace(/^#/, "").trim();
+    const storedSection = sessionStorage.getItem(SECTION_STORAGE_KEY) || "";
+    const candidate = hashSection || storedSection || "overview";
+    if (candidate && document.getElementById(`section-${candidate}`)) {
+        return candidate;
+    }
+    return "overview";
+}
+
+function applySectionVisibility(section) {
     state.activeSection = section;
     document.querySelectorAll(".view-section").forEach((s) => {
         s.hidden = s.id !== `section-${section}`;
@@ -146,12 +158,10 @@ function switchSection(section) {
     document.querySelectorAll(".nav-btn").forEach((b) => {
         b.classList.toggle("active", b.dataset.section === section);
     });
-    closeMenu();
-    if (state.memoryRestored) {
-        saveAccountMemory({ activeSection: section });
-    }
+}
 
-    if (section === "overview") loadOverview();
+function loadSectionData(section, { includeOverview = true } = {}) {
+    if (section === "overview" && includeOverview) loadOverview();
     if (section === "rooms") campusExplorer?.load();
     if (section === "location") jnctLocation?.ensureLoaded();
     if (section === "canteen") campusServices?.loadCanteen();
@@ -168,6 +178,24 @@ function switchSection(section) {
     if (section === "faculty") loadFaculty();
     if (section === "profile") loadProfileAndHistory();
     if (section === "admin") loadAdminConsole();
+}
+
+function switchSection(section, { skipMemorySave = false, includeOverview = true } = {}) {
+    if (!document.getElementById(`section-${section}`)) section = "overview";
+    applySectionVisibility(section);
+    sessionStorage.setItem(SECTION_STORAGE_KEY, section);
+    if (window.location.hash !== `#${section}`) {
+        try {
+            history.replaceState(null, "", `#${section}`);
+        } catch {
+            // Ignore history restrictions
+        }
+    }
+    closeMenu();
+    if (state.memoryRestored && !skipMemorySave) {
+        saveAccountMemory({ activeSection: section });
+    }
+    loadSectionData(section, { includeOverview });
 }
 
 document.querySelectorAll(".nav-btn").forEach((b) => {
@@ -1049,10 +1077,14 @@ async function loadEbooks() {
 document.getElementById("libModePhysicalBtn")?.addEventListener("click", () => switchLibraryMode("physical"));
 document.getElementById("libModeEbookBtn")?.addEventListener("click", () => switchLibraryMode("ebooks"));
 
-["ebookSearchInput", "ebookAuthorInput", "ebookBranchSelect"].forEach((id) => {
-    document.getElementById(id)?.addEventListener("input", loadEbooks);
-    document.getElementById(id)?.addEventListener("change", loadEbooks);
+let ebookSearchDebounce = null;
+["ebookSearchInput", "ebookAuthorInput"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", () => {
+        clearTimeout(ebookSearchDebounce);
+        ebookSearchDebounce = setTimeout(loadEbooks, 220);
+    });
 });
+document.getElementById("ebookBranchSelect")?.addEventListener("change", loadEbooks);
 
 document.getElementById("ebookGeminiFindBtn")?.addEventListener("click", async () => {
     const btn = document.getElementById("ebookGeminiFindBtn");
@@ -2766,6 +2798,7 @@ async function loadFaculty() {
             grid.appendChild(el("div", "empty-state", "No faculty profiles match your filters."));
             return;
         }
+        const frag = document.createDocumentFragment();
         data.faculty.forEach((f) => {
             const card = el("article", "card-3d card-3d-hover");
             card.style.padding = "18px";
@@ -2806,8 +2839,9 @@ async function loadFaculty() {
                 btnRow.appendChild(editBtn);
             }
             card.appendChild(btnRow);
-            grid.appendChild(card);
+            frag.appendChild(card);
         });
+        grid.appendChild(frag);
     } catch (err) {
         showToast(err.message, "error");
     }
@@ -3735,6 +3769,7 @@ window.addEventListener("pagehide", () => {
 });
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
+    sessionStorage.removeItem(SECTION_STORAGE_KEY);
     saveAccountMemory({ activeSection: "overview" });
     await flushAllPendingSaves();
     notifEventSource?.close();
@@ -3794,4 +3829,17 @@ document.getElementById("heroAskAiBtn").addEventListener("click", () => assistan
 document.getElementById("askPersonalizedAiBtn").addEventListener("click", () => {
     assistant?.askQuestion(`Based on my department (${state.user?.department}) and semester (${state.user?.semester}), recommend relevant library books, rooms/labs, and clubs.`);
 });
-loadOverview();
+
+const initialSection = resolveInitialSection();
+applySectionVisibility(initialSection);
+sessionStorage.setItem(SECTION_STORAGE_KEY, initialSection);
+
+loadOverview().then(() => {
+    if (state.activeSection && state.activeSection !== "overview") {
+        loadSectionData(state.activeSection, { includeOverview: false });
+    }
+});
+
+if (initialSection === "location") {
+    jnctLocation?.ensureLoaded();
+}

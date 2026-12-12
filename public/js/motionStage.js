@@ -64,7 +64,6 @@ export function initVideoHeroReel({ containerId, intervalMs = 3000, randomizeOrd
         if (titleEl) titleEl.textContent = sc.title;
         if (subEl) subEl.textContent = sc.subtitle;
         if (watermarkEl && sc.watermark) watermarkEl.textContent = sc.watermark;
-        root.dataset.sceneIndex = String(activeIdx);
     }
 
     if (typeof onSceneClick === "function") {

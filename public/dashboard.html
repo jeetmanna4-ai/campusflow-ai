@@ -124,28 +124,6 @@
                     </div>
 
                     <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm">Logout</button>
-
-                    <!-- Gemini AI Campus Assistant Toggle (Top-Right Corner) -->
-                    <button type="button" id="chatToggle" class="chat-toggle" aria-label="Open Gemini AI Assistant"
-                        title="Open CampusFlow Gemini AI Assistant">
-                        <span class="gemini-logo-badge" aria-hidden="true">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-                                <defs>
-                                    <linearGradient id="geminiFourColorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#4285F4" />
-                                        <stop offset="34%" stop-color="#EA4335" />
-                                        <stop offset="68%" stop-color="#FBBC05" />
-                                        <stop offset="100%" stop-color="#34A853" />
-                                    </linearGradient>
-                                </defs>
-                                <path d="M12 2.2l2.15 5.45L19.6 9.8l-5.45 2.15L12 17.4l-2.15-5.45L4.4 9.8l5.45-2.15z"
-                                    fill="url(#geminiFourColorGrad)" stroke="url(#geminiFourColorGrad)" stroke-width="0.6" stroke-linejoin="round" />
-                                <circle cx="18.6" cy="5.2" r="1.4" fill="#FBBC05" />
-                                <circle cx="5.4" cy="18.4" r="1.2" fill="#34A853" />
-                            </svg>
-                        </span>
-                        <span class="hide-mobile gemini-btn-label">Gemini</span>
-                    </button>
                 </div>
             </header>
 
@@ -289,12 +267,12 @@
                     </div>
                 </section>
 
-                <!-- 2. JNCT COLLEGE 3D CAMPUS BUILDING VIEW -->
+                <!-- 2. JNCT SATELLITE CAMPUS BLOCK MAP (LIGHTWEIGHT INTERACTIVE BLUEPRINT, NO BUILDING IMAGE) -->
                 <section id="section-rooms" class="view-section animate-in" hidden>
                     <div
                         style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                         <div>
-                            <span class="pill pill-cyan">3D Campus View</span>
+                            <span class="pill pill-cyan">Interactive Campus Map</span>
                             <h2 style="margin-top:4px;">JNCT COLLEGE, BHOPAL, MADHYA PRADESH</h2>
                         </div>
                     </div>
@@ -302,42 +280,134 @@
                     <div id="satStageCard" class="sat-stage-card sat-navy-theme">
                         <div class="jnct-blueprint-header">
                             <div class="jnct-bp-brand">
-                                <span class="jnct-bp-kicker">JNCT SMART CAMPUS &bull; 3D ARCHITECTURAL VIEW</span>
+                                <span class="jnct-bp-kicker">JNCT SMART CAMPUS &bull; INTERACTIVE BLOCK SCHEMATIC</span>
                                 <h3>JNCT COLLEGE, BHOPAL, MADHYA PRADESH</h3>
+                            </div>
+                            <div class="sat-compass-badge" aria-hidden="true">
+                                <svg width="42" height="42" viewBox="0 0 48 48" fill="none">
+                                    <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+                                    <polygon points="24,6 28,22 24,19 20,22" fill="currentColor"/>
+                                    <polygon points="24,42 28,26 24,29 20,26" fill="currentColor" fill-opacity="0.35"/>
+                                    <text x="24" y="15" text-anchor="middle" font-size="7" font-weight="800" fill="currentColor">N</text>
+                                </svg>
                             </div>
                         </div>
 
                         <div class="sat-controls-bar sat-navy-controls">
                             <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
                                 <span id="satZoomLabel" class="pill pill-cyan">100% Zoom</span>
-                                <span class="sat-hint-chip">Fixed 3D Campus Building &bull; Use + / &minus; buttons to
-                                    zoom</span>
+                                <span class="sat-hint-chip">Click any block to inspect &bull; Use + / &minus; controls to zoom</span>
                             </div>
                         </div>
 
-                        <div id="satViewport" class="sat-viewport sat-navy-viewport campus-3d-viewport" tabindex="0"
+                        <div id="satViewport" class="sat-viewport sat-navy-viewport" tabindex="0"
                             role="region"
-                            aria-label="JNCT College Fixed 3D Campus Building View. Use top-right + and - controls to zoom.">
-                            <div class="sat-floating-controls" role="toolbar" aria-label="3D Campus Controls">
+                            aria-label="JNCT College Interactive Block Map. Use top-right + and - controls to zoom.">
+                            <div class="sat-floating-controls" role="toolbar" aria-label="Campus Map Controls">
                                 <button type="button" id="satZoomIn" class="sat-ctrl-btn" title="Zoom In (+)"
                                     aria-label="Zoom In">+</button>
                                 <button type="button" id="satZoomOut" class="sat-ctrl-btn" title="Zoom Out (-)"
                                     aria-label="Zoom Out">&minus;</button>
-                                <button type="button" id="satResetBtn" class="sat-ctrl-btn" title="Reset 3D View (0)"
-                                    aria-label="Reset 3D View">&#8634;</button>
+                                <button type="button" id="satResetBtn" class="sat-ctrl-btn" title="Reset View (0)"
+                                    aria-label="Reset View">&#8634;</button>
                                 <button type="button" id="satFullscreenBtn" class="sat-ctrl-btn"
                                     title="Toggle Fullscreen" aria-label="Toggle Fullscreen">&#9974;</button>
                             </div>
 
-                            <div id="satWorld" class="campus-3d-world">
-                                <div class="campus-3d-pedestal">
-                                    <div class="campus-3d-shadow" aria-hidden="true"></div>
-                                    <div class="campus-3d-frame">
-                                        <img src="/images/jnct-campus-3d.png" alt="JNCT College 3D Campus Building"
-                                            class="campus-3d-img" draggable="false">
-                                    </div>
-                                </div>
+                            <div class="sat-blueprint-legend" aria-label="Campus Map Legend">
+                                <div class="sat-leg-title">CAMPUS LEGEND</div>
+                                <div class="sat-leg-item"><span class="sat-leg-ico"></span> Academic Blocks</div>
+                                <div class="sat-leg-item"><span class="sat-leg-ico" style="border-style:dashed;"></span> Grounds &amp; Sports</div>
+                                <div class="sat-leg-item"><span class="sat-leg-ico" style="border-radius:999px;"></span> Gates &amp; Hostels</div>
                             </div>
+
+                            <div id="satWorld" class="sat-world sat-navy-world">
+                                <svg class="sat-terrain-svg" viewBox="0 0 920 530" preserveAspectRatio="none" aria-hidden="true">
+                                    <rect x="0" y="0" width="920" height="530" fill="none" />
+                                    <!-- Perimeter campus road & internal grid -->
+                                    <rect x="28" y="24" width="864" height="456" rx="18" fill="none" stroke="currentColor" stroke-opacity="0.18" stroke-width="10" />
+                                    <line x1="28" y1="138" x2="730" y2="138" stroke="currentColor" stroke-opacity="0.14" stroke-width="6" />
+                                    <line x1="28" y1="320" x2="730" y2="320" stroke="currentColor" stroke-opacity="0.16" stroke-width="8" />
+                                    <line x1="210" y1="138" x2="210" y2="480" stroke="currentColor" stroke-opacity="0.14" stroke-width="6" />
+                                    <line x1="730" y1="24" x2="730" y2="480" stroke="currentColor" stroke-opacity="0.14" stroke-width="6" />
+                                    <text x="460" y="514" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" fill-opacity="0.65">Berasia Road / Campus Approach Highway</text>
+                                </svg>
+
+                                <!-- Top Academic Department Blocks -->
+                                <button type="button" class="sat-block" data-campus-block="CSE Block" data-cat="Academic" data-desc="Computer Science & Engineering Department, Coding Labs & Project Studios" style="left:46px; top:38px; width:126px; height:84px;">
+                                    <span class="sat-roof" data-cat="Academic"><strong>CSE Block</strong><small>CS &amp; Coding Labs</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="IT Block" data-cat="Academic" data-desc="Information Technology Department, Web & Cloud Engineering Wings" style="left:186px; top:38px; width:122px; height:84px;">
+                                    <span class="sat-roof" data-cat="Academic"><strong>IT Block</strong><small>IT &amp; Software</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="ECE Block" data-cat="Academic" data-desc="Electronics & Communication Department, Embedded & Digital Labs" style="left:322px; top:38px; width:122px; height:84px;">
+                                    <span class="sat-roof" data-cat="Academic"><strong>ECE Block</strong><small>VLSI &amp; Signals</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="ME Block" data-cat="Laboratories" data-desc="Mechanical Engineering Department, Workshop & CAD/Thermal Labs" style="left:458px; top:38px; width:122px; height:84px;">
+                                    <span class="sat-roof" data-cat="Laboratories"><strong>ME Block</strong><small>Workshops &amp; CAD</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Civil Block" data-cat="Laboratories" data-desc="Civil Engineering Department, Survey & Concrete Testing Wings" style="left:594px; top:38px; width:122px; height:84px;">
+                                    <span class="sat-roof" data-cat="Laboratories"><strong>Civil Block</strong><small>Structures &amp; Survey</small></span>
+                                </button>
+
+                                <!-- Left Wing: Placement & T&P -->
+                                <button type="button" class="sat-block" data-campus-block="Placement Cell" data-cat="Academic" data-desc="Campus Recruitment Drives, Interview Panels & Alumni Relations" data-jump-target="placement" style="left:46px; top:154px; width:146px; height:72px;">
+                                    <span class="sat-roof" data-cat="Academic"><strong>Placement Cell</strong><small>Recruitment Wing</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Training & Development (T&P)" data-cat="Academic" data-desc="Aptitude Training, Technical Bootcamps & Soft Skills Center" data-jump-target="quizzes" style="left:46px; top:236px; width:146px; height:74px;">
+                                    <span class="sat-roof" data-cat="Academic"><strong>Training &amp; T&amp;P</strong><small>Skill Center</small></span>
+                                </button>
+
+                                <!-- Central Lawn & Main Academic Building -->
+                                <button type="button" class="sat-block" data-campus-block="Central Ground" data-cat="Sports" data-desc="Central Green Lawn, Campus Walkway & Student Gathering Plaza" style="left:226px; top:154px; width:220px; height:156px;">
+                                    <span class="sat-roof" data-code="Central Ground"><strong>Central Ground</strong><small>Green Courtyard</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Academic Block (Main Building)" data-cat="Academic" data-desc="Administrative Office, Principal Wing, Seminar Halls & Lecture Wing" style="left:462px; top:154px; width:254px; height:156px;">
+                                    <span class="sat-roof" data-cat="Academic"><strong>Academic Block</strong><small>Main Admin &amp; Lecture Halls</small></span>
+                                </button>
+
+                                <!-- Bottom Row: Auditorium, Library, Cafeteria, Sports -->
+                                <button type="button" class="sat-block" data-campus-block="Auditorium" data-cat="Auditorium" data-desc="Main Cultural, Seminar & Tech-Fest Auditorium" style="left:46px; top:340px; width:150px; height:112px;">
+                                    <span class="sat-roof" data-cat="Auditorium"><strong>Auditorium</strong><small>Events &amp; Seminars</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Central Library" data-cat="Library" data-desc="JNCT Smart Library, Reference Section & Digital E-Book Reading Zone" data-jump-target="library" style="left:224px; top:340px; width:154px; height:112px;">
+                                    <span class="sat-roof" data-cat="Library"><strong>Central Library</strong><small>Books &amp; E-Readers</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Cafeteria / Food Court" data-cat="Dining" data-desc="JNCT Canteen & Food Court — Breakfast, Lunch, Snacks & Pre-Order Counter" data-jump-target="canteen" style="left:392px; top:340px; width:146px; height:112px;">
+                                    <span class="sat-roof" data-cat="Dining"><strong>Cafeteria</strong><small>Food Court</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Sports Complex" data-cat="Sports" data-desc="Indoor Sports Arena, Badminton, Table Tennis & Fitness Zone" style="left:552px; top:340px; width:164px; height:112px;">
+                                    <span class="sat-roof" data-cat="Sports"><strong>Sports Complex</strong><small>Indoor &amp; Athletics</small></span>
+                                </button>
+
+                                <!-- Right Wing: Hostels & Outdoor Ground -->
+                                <button type="button" class="sat-block" data-campus-block="Boys Hostel" data-cat="Student Activity" data-desc="On-Campus Boys Residence & Dining Wing" style="left:750px; top:38px; width:126px; height:136px;">
+                                    <span class="sat-roof" data-cat="Student Activity"><strong>Boys Hostel</strong><small>Residential Wing</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Girls Hostel" data-cat="Student Activity" data-desc="Secured Girls Residence & Common Study Hall" style="left:750px; top:188px; width:126px; height:136px;">
+                                    <span class="sat-roof" data-cat="Student Activity"><strong>Girls Hostel</strong><small>Residential Wing</small></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Sports Ground" data-cat="Sports" data-desc="Outdoor Cricket, Football & Athletics Track" style="left:750px; top:340px; width:126px; height:112px;">
+                                    <span class="sat-roof" data-code="Sports Ground"><strong>Sports Ground</strong><small>Outdoor Track</small></span>
+                                </button>
+
+                                <!-- Gates -->
+                                <button type="button" class="sat-block" data-campus-block="Main Gate" data-cat="Academic" data-desc="Primary College Entrance & Visitor Security Desk" style="left:410px; top:462px; width:114px; height:32px;">
+                                    <span class="sat-roof" data-cat="Academic" style="padding:3px 8px;"><strong style="font-size:0.74rem;">Main Gate</strong></span>
+                                </button>
+                                <button type="button" class="sat-block" data-campus-block="Gate 2 (Staff/Student)" data-cat="Academic" data-desc="Secondary Campus Entry for Students & Faculty" style="left:16px; top:304px; width:96px; height:32px;">
+                                    <span class="sat-roof" data-cat="Academic" style="padding:3px 8px;"><strong style="font-size:0.72rem;">Gate 2</strong></span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="satSelectedBlockBar" class="sat-highlights-panel">
+                            <div class="sat-hl-row">
+                                <span class="sat-hl-title">SELECTED CAMPUS ZONE:</span>
+                                <strong id="satBlockName" style="font-size:0.92rem;">Academic Block (Main Building)</strong>
+                                <span id="satBlockCategory" class="pill pill-cyan">Academic</span>
+                            </div>
+                            <p id="satBlockDesc" style="font-size:0.82rem; color:var(--text-secondary);">Click any campus block on the schematic above to view its department focus and facilities.</p>
                         </div>
                     </div>
                 </section>
@@ -2422,7 +2492,26 @@
         </div>
     </div>
 
-    <!-- Gemini AI Campus Assistant Window (CLOSED ON PAGE OPEN, OPENS FROM TOP-RIGHT) -->
+    <!-- Floating Gemini AI Circular Button (Bottom-Right Corner) -->
+    <button type="button" id="chatToggle" class="chat-toggle" aria-label="Open Gemini AI Assistant"
+        title="Open CampusFlow Gemini AI Assistant">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="geminiFourColorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#4285F4" />
+                    <stop offset="34%" stop-color="#EA4335" />
+                    <stop offset="68%" stop-color="#FBBC05" />
+                    <stop offset="100%" stop-color="#34A853" />
+                </linearGradient>
+            </defs>
+            <path d="M12 2.2l2.15 5.45L19.6 9.8l-5.45 2.15L12 17.4l-2.15-5.45L4.4 9.8l5.45-2.15z"
+                fill="url(#geminiFourColorGrad)" stroke="url(#geminiFourColorGrad)" stroke-width="0.6" stroke-linejoin="round" />
+            <circle cx="18.6" cy="5.2" r="1.4" fill="#FBBC05" />
+            <circle cx="5.4" cy="18.4" r="1.2" fill="#34A853" />
+        </svg>
+    </button>
+
+    <!-- Gemini AI Campus Assistant Window (OPENS UPWARD FROM BOTTOM-RIGHT) -->
     <section id="chatWindow" class="chat-window" hidden aria-label="CampusFlow AI Assistant">
         <header class="chat-header">
             <div style="display:flex; align-items:center; gap:9px;">
@@ -2491,6 +2580,7 @@
         </form>
     </section>
 
+    <script>try{var _s=(location.hash||"").replace(/^#/,"")||sessionStorage.getItem("campusflow_active_section");if(_s&&_s!=="overview"&&document.getElementById("section-"+_s)){document.querySelectorAll(".view-section").forEach(function(e){e.hidden=e.id!=="section-"+_s;});document.querySelectorAll(".nav-btn").forEach(function(b){b.classList.toggle("active",b.getAttribute("data-section")===_s);});}}catch{}</script>
     <script type="module" src="/js/dashboard.js"></script>
 </body>
 

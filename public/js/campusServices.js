@@ -101,6 +101,7 @@ export function initCampusServices({ getUser, showToast, el, getMemory = () => (
         const img = document.createElement("img");
         img.src = item.imageUrl || defaultImageForCategory(item.meal_category);
         img.alt = item.item_name;
+        img.decoding = "async";
         imgWrap.appendChild(img);
 
         document.getElementById("cfModalDesc").textContent =
@@ -448,6 +449,7 @@ export function initCampusServices({ getUser, showToast, el, getMemory = () => (
                         img.src = item.imageUrl || defaultImageForCategory(item.meal_category);
                         img.alt = item.item_name;
                         img.loading = "lazy";
+                        img.decoding = "async";
                         photoWrap.appendChild(img);
 
                         const badges = el("div", "food-photo-badges");

@@ -145,6 +145,7 @@ function attachLoginHandler({ formId, identifierId, passwordId, submitBtnId, def
                 skipAuthRedirect: true,
                 body: JSON.stringify(payload)
             });
+            sessionStorage.removeItem("campusflow_active_section");
             showAlert(res.message || "Signed in! Redirecting...", "success");
             setTimeout(() => {
                 window.location.href = "/dashboard";
@@ -195,6 +196,7 @@ document.getElementById("confirmEmailVerifyBtn").addEventListener("click", async
             skipAuthRedirect: true,
             body: JSON.stringify({ email, code })
         });
+        sessionStorage.removeItem("campusflow_active_section");
         showAlert(res.message, "success");
         setTimeout(() => {
             window.location.href = "/dashboard";
@@ -254,6 +256,7 @@ document.getElementById("confirmResetBtn").addEventListener("click", async () =>
             body: JSON.stringify({ email, code, newPassword })
         });
         document.getElementById("forgotPwdBox").hidden = true;
+        sessionStorage.removeItem("campusflow_active_section");
         showAlert(res.message, "success");
     } catch (err) {
         showAlert(err.message, "error");
@@ -319,6 +322,7 @@ document.getElementById("registerEmailForm").addEventListener("submit", async (e
             body: JSON.stringify(payload)
         });
         openEmailVerifyPrompt(res.email, res.localVerificationPreview, res.emailProviderConfigured);
+        sessionStorage.removeItem("campusflow_active_section");
         showAlert(res.message, "success");
     } catch (err) {
         showAlert(err.message, "error");

@@ -760,7 +760,7 @@ textarea:focus-visible {
     border: none;
     background: rgba(255, 255, 255, 0.28);
     cursor: pointer;
-    transition: all 220ms ease;
+    transition: width 220ms ease, background-color 220ms ease;
 }
 
 .reel-dot.active {
