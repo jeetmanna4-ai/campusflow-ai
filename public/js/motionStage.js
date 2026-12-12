@@ -53,70 +53,74 @@ export function initAmbientMotionCanvas() {
     canvas.setAttribute("aria-hidden", "true");
     document.body.prepend(canvas);
 
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: true });
     if (!ctx) return;
 
     let w = 0;
     let h = 0;
+    let timerId = null;
     let rafId = null;
+    let isRunning = false;
+    let lastInteractionAt = performance.now();
     let pointerOffsetX = 0;
     let pointerOffsetY = 0;
     let targetOffsetX = 0;
     let targetOffsetY = 0;
 
-    window.addEventListener("pointermove", (e) => {
-        if (!w || !h) return;
-        targetOffsetX = (e.clientX / w - 0.5) * 28;
-        targetOffsetY = (e.clientY / h - 0.5) * 20;
-    }, { passive: true });
+    const FRAME_MS = 62;      // ~16 FPS cap keeps laptop CPU/GPU cool
+    const IDLE_PAUSE_MS = 6000; // Pause background canvas animation when user is idle
 
-    const particles = Array.from({ length: 40 }, (_, i) => ({
+    const particles = Array.from({ length: 20 }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
         z: 0.35 + Math.random() * 0.85,
-        vx: (Math.random() - 0.5) * 0.00024,
-        vy: (Math.random() - 0.5) * 0.0002,
-        r: 1.5 + (i % 3) * 1.15,
+        vx: (Math.random() - 0.5) * 0.00055,
+        vy: (Math.random() - 0.5) * 0.00045,
+        r: 1.5 + (i % 3) * 1.1,
         rgb: GOOGLE_RGB[i % GOOGLE_RGB.length]
     }));
 
-    const shapes3d = Array.from({ length: 8 }, (_, i) => ({
-        x: 0.08 + (i / 8) * 0.84 + (Math.random() - 0.5) * 0.08,
-        y: 0.12 + ((i * 37) % 76) / 100,
-        z: 0.55 + (i % 4) * 0.18,
-        vx: (Math.random() - 0.5) * 0.00014,
-        vy: -0.00008 - Math.random() * 0.00012,
+    const shapes3d = Array.from({ length: 5 }, (_, i) => ({
+        x: 0.1 + (i / 5) * 0.8 + (Math.random() - 0.5) * 0.08,
+        y: 0.14 + ((i * 37) % 72) / 100,
+        z: 0.6 + (i % 3) * 0.18,
+        vx: (Math.random() - 0.5) * 0.00032,
+        vy: -0.00018 - Math.random() * 0.0002,
         ax: Math.random() * Math.PI * 2,
         ay: Math.random() * Math.PI * 2,
         az: Math.random() * Math.PI * 2,
-        rax: 0.003 + Math.random() * 0.004,
-        ray: 0.004 + Math.random() * 0.005,
-        raz: 0.002 + Math.random() * 0.003,
-        size: 16 + (i % 3) * 8,
+        rax: 0.008 + Math.random() * 0.008,
+        ray: 0.01 + Math.random() * 0.01,
+        raz: 0.005 + Math.random() * 0.006,
+        size: 16 + (i % 3) * 7,
         isOcta: i % 2 === 1,
-        rgb: GOOGLE_RGB[i % GOOGLE_RGB.length]
+        rgb: GOOGLE_RGB[i % GOOGLE_RGB.length],
+        proj: Array.from({ length: 8 }, () => [0, 0])
     }));
 
     function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         w = window.innerWidth;
         h = window.innerHeight;
-        canvas.width = Math.floor(w * dpr);
-        canvas.height = Math.floor(h * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        canvas.width = w;
+        canvas.height = h;
     }
 
     resize();
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", () => {
+        resize();
+        wakeUp();
+    }, { passive: true });
 
-    function draw() {
+    function drawFrame() {
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
         ctx.clearRect(0, 0, w, h);
 
-        pointerOffsetX += (targetOffsetX - pointerOffsetX) * 0.05;
-        pointerOffsetY += (targetOffsetY - pointerOffsetY) * 0.05;
+        pointerOffsetX += (targetOffsetX - pointerOffsetX) * 0.09;
+        pointerOffsetY += (targetOffsetY - pointerOffsetY) * 0.09;
 
-        // 1. 3D floating depth particles & network connections
+        const maxDistSq = 135 * 135;
+
+        // 1. Lightweight 3D depth particles & connections
         for (let i = 0; i < particles.length; i += 1) {
             const p = particles[i];
             p.x += p.vx * (0.65 + p.z);
@@ -133,10 +137,12 @@ export function initAmbientMotionCanvas() {
                 const q = particles[j];
                 const qx = q.x * w + pointerOffsetX * q.z;
                 const qy = q.y * h + pointerOffsetY * q.z;
-                const dist = Math.hypot(px - qx, py - qy);
-                if (dist < 140) {
-                    const alpha = (1 - dist / 140) * (isDark ? 0.16 : 0.11);
-                    ctx.strokeStyle = `rgba(${p.rgb}, ${alpha.toFixed(3)})`;
+                const dx = px - qx;
+                const dy = py - qy;
+                const distSq = dx * dx + dy * dy;
+                if (distSq < maxDistSq) {
+                    const alpha = (1 - distSq / maxDistSq) * (isDark ? 0.14 : 0.10);
+                    ctx.strokeStyle = `rgba(${p.rgb}, ${alpha.toFixed(2)})`;
                     ctx.lineWidth = 0.9;
                     ctx.beginPath();
                     ctx.moveTo(px, py);
@@ -145,15 +151,16 @@ export function initAmbientMotionCanvas() {
                 }
             }
 
-            ctx.fillStyle = `rgba(${p.rgb}, ${((isDark ? 0.34 : 0.24) * p.z).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${p.rgb}, ${((isDark ? 0.32 : 0.22) * p.z).toFixed(2)})`;
             ctx.beginPath();
             ctx.arc(px, py, p.r * p.z, 0, Math.PI * 2);
             ctx.fill();
         }
 
-        // 2. Real-time rotating 3D polyhedra (wireframe cubes & octahedra)
+        // 2. Rotating 3D wireframe cubes & octahedra (zero per-frame array allocations)
         const fov = 260;
-        for (const s of shapes3d) {
+        for (let idx = 0; idx < shapes3d.length; idx += 1) {
+            const s = shapes3d[idx];
             s.x += s.vx;
             s.y += s.vy;
             if (s.x < -0.05) s.x = 1.05;
@@ -165,53 +172,111 @@ export function initAmbientMotionCanvas() {
             s.ay += s.ray;
             s.az += s.raz;
 
-            const cx = s.x * w + pointerOffsetX * 1.35 * s.z;
-            const cy = s.y * h + pointerOffsetY * 1.35 * s.z;
+            const cx = s.x * w + pointerOffsetX * 1.3 * s.z;
+            const cy = s.y * h + pointerOffsetY * 1.3 * s.z;
             const verts = s.isOcta ? OCTA_VERTS : CUBE_VERTS;
             const edges = s.isOcta ? OCTA_EDGES : CUBE_EDGES;
 
-            const projected = verts.map((pt) => {
-                const [rx, ry, rz] = rotatePoint3D(pt, s.ax, s.ay, s.az);
+            for (let v = 0; v < verts.length; v += 1) {
+                const [rx, ry, rz] = rotatePoint3D(verts[v], s.ax, s.ay, s.az);
                 const scale = fov / (fov + rz * s.size + 140);
-                return [
-                    cx + rx * s.size * s.z * scale * 1.5,
-                    cy + ry * s.size * s.z * scale * 1.5
-                ];
-            });
+                s.proj[v][0] = cx + rx * s.size * s.z * scale * 1.5;
+                s.proj[v][1] = cy + ry * s.size * s.z * scale * 1.5;
+            }
 
-            const strokeAlpha = (isDark ? 0.24 : 0.18) * s.z;
-            ctx.strokeStyle = `rgba(${s.rgb}, ${strokeAlpha.toFixed(3)})`;
-            ctx.lineWidth = 1.25;
+            const strokeAlpha = (isDark ? 0.22 : 0.16) * s.z;
+            ctx.strokeStyle = `rgba(${s.rgb}, ${strokeAlpha.toFixed(2)})`;
+            ctx.lineWidth = 1.2;
             ctx.beginPath();
-            for (const [a, b] of edges) {
-                ctx.moveTo(projected[a][0], projected[a][1]);
-                ctx.lineTo(projected[b][0], projected[b][1]);
+            for (let e = 0; e < edges.length; e += 1) {
+                const a = s.proj[edges[e][0]];
+                const b = s.proj[edges[e][1]];
+                ctx.moveTo(a[0], a[1]);
+                ctx.lineTo(b[0], b[1]);
             }
             ctx.stroke();
         }
-
-        rafId = requestAnimationFrame(draw);
     }
 
-    rafId = requestAnimationFrame(draw);
-
-    document.addEventListener("visibilitychange", () => {
-        if (document.hidden && rafId) {
+    function stopLoop() {
+        isRunning = false;
+        if (timerId) {
+            clearTimeout(timerId);
+            timerId = null;
+        }
+        if (rafId) {
             cancelAnimationFrame(rafId);
             rafId = null;
-        } else if (!document.hidden && !rafId) {
-            rafId = requestAnimationFrame(draw);
+        }
+    }
+
+    function scheduleNext() {
+        if (!isRunning || document.hidden) return;
+        if (performance.now() - lastInteractionAt > IDLE_PAUSE_MS) {
+            stopLoop();
+            return;
+        }
+        timerId = setTimeout(() => {
+            timerId = null;
+            if (!isRunning || document.hidden) return;
+            rafId = requestAnimationFrame(() => {
+                rafId = null;
+                drawFrame();
+                scheduleNext();
+            });
+        }, FRAME_MS);
+    }
+
+    function wakeUp() {
+        lastInteractionAt = performance.now();
+        if (document.hidden || isRunning) return;
+        isRunning = true;
+        rafId = requestAnimationFrame(() => {
+            rafId = null;
+            drawFrame();
+            scheduleNext();
+        });
+    }
+
+    window.addEventListener("pointermove", (e) => {
+        if (w && h) {
+            targetOffsetX = (e.clientX / w - 0.5) * 24;
+            targetOffsetY = (e.clientY / h - 0.5) * 18;
+        }
+        wakeUp();
+    }, { passive: true });
+    window.addEventListener("scroll", wakeUp, { passive: true });
+    window.addEventListener("keydown", wakeUp, { passive: true });
+    window.addEventListener("click", wakeUp, { passive: true });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+            stopLoop();
+        } else {
+            wakeUp();
         }
     });
+
+    // Draw initial crisp 3D frame and gently animate during initial window
+    drawFrame();
+    wakeUp();
 }
 
 export function bind3DTiltEffects() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
 
     const SELECTOR = ".card-3d-hover, .video-reel-stage, .jnct-hero-campus-card, .hero-welcome";
     let activeCard = null;
+    let pendingEvent = null;
+    let tiltRafId = null;
 
-    document.addEventListener("pointermove", (e) => {
+    function applyTilt() {
+        tiltRafId = null;
+        const e = pendingEvent;
+        pendingEvent = null;
+        if (!e) return;
+
         const card = e.target.closest?.(SELECTOR);
         if (!card) return;
         if (card.closest(".sat-viewport") || card.closest(".campus-3d-viewport")) return;
@@ -227,11 +292,18 @@ export function bind3DTiltEffects() {
         const ny = (e.clientY - rect.top) / rect.height;
         const x = nx - 0.5;
         const y = ny - 0.5;
-        const rx = (-y * 7.2).toFixed(2);
-        const ry = (x * 8.2).toFixed(2);
+        const rx = (-y * 6.4).toFixed(2);
+        const ry = (x * 7.2).toFixed(2);
         card.style.setProperty("--mx", `${(nx * 100).toFixed(1)}%`);
         card.style.setProperty("--my", `${(ny * 100).toFixed(1)}%`);
-        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -6px, 10px) scale3d(1.01, 1.01, 1.01)`;
+        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -5px, 8px)`;
+    }
+
+    document.addEventListener("pointermove", (e) => {
+        pendingEvent = e;
+        if (!tiltRafId) {
+            tiltRafId = requestAnimationFrame(applyTilt);
+        }
     }, { passive: true });
 
     document.addEventListener("pointerout", (e) => {
@@ -240,7 +312,7 @@ export function bind3DTiltEffects() {
             card.style.transform = "";
             if (activeCard === card) activeCard = null;
         }
-    });
+    }, { passive: true });
 }
 
 const DEFAULT_REEL_SCENES = [
@@ -311,7 +383,7 @@ export function initVideoHeroReel({ containerId, intervalMs = 3000, randomizeOrd
     renderScene();
 
     setInterval(() => {
-        if (document.hidden) return;
+        if (document.hidden || root.offsetParent === null) return;
         activeIdx = randomizeOrder && scenes.length > 1
             ? (activeIdx + 1 + Math.floor(Math.random() * (scenes.length - 1))) % scenes.length
             : (activeIdx + 1) % scenes.length;

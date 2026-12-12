@@ -13,7 +13,7 @@
         radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.21), transparent 40%),
         linear-gradient(135deg, #e1ecff 0%, #fce1df 34%, #fef3d1 68%, #dcf4e2 100%);
 
-    --surface-white: rgba(242, 246, 255, 0.84);
+    --surface-white: rgba(244, 248, 255, 0.94);
     --surface-solid: #eef4ff;
     --surface-soft: #e3ecfd;
     --surface-tint: #d5e3fc;
@@ -63,7 +63,7 @@
         radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.18), transparent 40%),
         linear-gradient(145deg, #071126 0%, #141029 36%, #131c2e 68%, #071f1a 100%);
 
-    --surface-white: rgba(15, 25, 46, 0.84);
+    --surface-white: rgba(15, 25, 46, 0.94);
     --surface-solid: #111f3b;
     --surface-soft: #17294d;
     --surface-tint: #1d335e;
@@ -138,13 +138,10 @@ textarea:focus-visible {
         linear-gradient(135deg, rgba(66, 133, 244, 0.09) 0%, rgba(234, 67, 53, 0.06) 34%, rgba(251, 188, 5, 0.08) 68%, rgba(52, 168, 83, 0.09) 100%),
         var(--surface-white);
     border: 1px solid var(--border-soft);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
     box-shadow: var(--shadow-3d);
     border-radius: var(--radius-md);
     transform-style: preserve-3d;
-    will-change: transform;
-    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color var(--ease), background var(--ease);
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color var(--ease);
 }
 
 [data-theme="dark"] .card-3d {
@@ -489,7 +486,6 @@ textarea:focus-visible {
 
 .card-3d {
     transform-style: preserve-3d;
-    will-change: transform;
 }
 
 .video-reel-stage {
@@ -511,8 +507,7 @@ textarea:focus-visible {
     object-fit: cover;
     object-position: center 42%;
     filter: brightness(0.76) saturate(1.16) contrast(1.06);
-    animation: kenBurnsReel 18s ease-in-out infinite alternate;
-    will-change: transform;
+    transition: transform 600ms ease, filter 400ms ease;
 }
 
 .video-reel-stage.reel-paused .video-reel-bg {
@@ -655,50 +650,48 @@ textarea:focus-visible {
     inset: -30%;
     background-size: 38px 38px;
     transform: perspective(500px) rotateX(48deg);
-    animation: scenarioGridDrift 14s linear infinite;
 }
 
 .reel-scenario-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(40px);
-    opacity: 0.56;
-    transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), background 900ms ease;
+    opacity: 0.48;
+    transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 500ms ease;
 }
 
 [data-theme="dark"] .reel-scenario-orb {
-    opacity: 0.64;
+    opacity: 0.56;
 }
 
 .reel-scenario-orb.orb-a {
-    width: 260px;
-    height: 260px;
-    top: -60px;
-    right: -30px;
-    background: radial-gradient(circle, #4285f4, transparent 70%);
+    width: 300px;
+    height: 300px;
+    top: -80px;
+    right: -40px;
+    background: radial-gradient(circle, rgba(66, 133, 244, 0.55) 0%, rgba(66, 133, 244, 0.18) 38%, transparent 72%);
 }
 
 .reel-scenario-orb.orb-b {
-    width: 220px;
-    height: 220px;
-    bottom: -70px;
-    left: 12%;
-    background: radial-gradient(circle, #34a853, transparent 70%);
+    width: 260px;
+    height: 260px;
+    bottom: -85px;
+    left: 10%;
+    background: radial-gradient(circle, rgba(52, 168, 83, 0.52) 0%, rgba(52, 168, 83, 0.16) 38%, transparent 72%);
 }
 
 .reel-scenario-stage[data-scene-index="1"] .orb-a {
     transform: translate(-180px, 35px) scale(1.15);
-    background: radial-gradient(circle, #ea4335, transparent 70%);
+    background: radial-gradient(circle, rgba(234, 67, 53, 0.52) 0%, rgba(234, 67, 53, 0.16) 38%, transparent 72%);
 }
 
 .reel-scenario-stage[data-scene-index="2"] .orb-a {
     transform: translate(-90px, 60px) scale(1.2);
-    background: radial-gradient(circle, #fbbc05, transparent 70%);
+    background: radial-gradient(circle, rgba(251, 188, 5, 0.54) 0%, rgba(251, 188, 5, 0.16) 38%, transparent 72%);
 }
 
 .reel-scenario-stage[data-scene-index="3"] .orb-b {
     transform: translate(220px, -45px) scale(1.25);
-    background: radial-gradient(circle, #34a853, transparent 70%);
+    background: radial-gradient(circle, rgba(52, 168, 83, 0.55) 0%, rgba(52, 168, 83, 0.18) 38%, transparent 72%);
 }
 
 .reel-rgpv-watermark {
@@ -758,8 +751,7 @@ textarea:focus-visible {
     gap: 7px;
     padding: 4px 11px;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.78);
-    backdrop-filter: blur(8px);
+    background: rgba(15, 23, 42, 0.9);
     border: 1px solid rgba(56, 189, 248, 0.55);
     color: #e0f2fe;
     font-size: 0.72rem;
@@ -772,8 +764,7 @@ textarea:focus-visible {
     height: 8px;
     border-radius: 50%;
     background: #22d3ee;
-    box-shadow: 0 0 10px #22d3ee;
-    animation: pulseBeacon 1.6s ease-in-out infinite;
+    box-shadow: 0 0 8px #22d3ee;
 }
 
 .video-reel-controls {
