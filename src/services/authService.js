@@ -302,7 +302,10 @@ export function getSessionFromRequest(req) {
         return null;
     }
 
-    db.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?").run(new Date().toISOString(), userRow.id);
+    const lastSeenMs = userRow.last_seen_at ? Date.parse(userRow.last_seen_at) : 0;
+    if (!lastSeenMs || Number.isNaN(lastSeenMs) || Date.now() - lastSeenMs > 120_000) {
+        db.prepare("UPDATE users SET last_seen_at = ? WHERE id = ?").run(new Date().toISOString(), userRow.id);
+    }
 
     return {
         sessionId,

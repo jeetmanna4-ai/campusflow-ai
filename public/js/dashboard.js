@@ -367,7 +367,7 @@ async function loadOverview() {
             renderSavedMemoryNotes();
 
             const savedSec = mem.activeSection;
-            const allowedSections = ["overview", "rooms", "location", "canteen", "timetable", "library", "notices", "pyqs", "community", "quizzes", "clubs", "placement", "faculty", "profile", "admin"];
+            const allowedSections = ["overview", "rooms", "location", "canteen", "timetable", "library", "notices", "pyqs", "community", "quizzes", "clubs", "placement", "news", "faculty", "profile", "admin"];
             if (
                 savedSec &&
                 savedSec !== "overview" &&
@@ -2641,16 +2641,38 @@ document.getElementById("addFacultyForm").addEventListener("submit", async (e) =
 
 // ---------- PROFILE & SAVED MATCH HISTORY ----------
 
+function setSelectFieldValue(selectId, value, fallback = "") {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const desired = String(value || fallback || "").trim();
+    if (!desired) {
+        if (sel.options.length > 0) sel.selectedIndex = 0;
+        return;
+    }
+    const match = Array.from(sel.options).find(
+        (opt) => opt.value.toLowerCase() === desired.toLowerCase()
+    );
+    if (match) {
+        sel.value = match.value;
+        return;
+    }
+    const customOpt = document.createElement("option");
+    customOpt.value = desired;
+    customOpt.textContent = desired;
+    sel.appendChild(customOpt);
+    sel.value = desired;
+}
+
 async function loadProfileAndHistory() {
     if (state.user) {
         renderAvatarElement(document.getElementById("profAvatarPreview"), state.user);
         document.getElementById("profName").value = state.user.fullName || "";
         document.getElementById("profPhone").value = state.user.phone || "";
         document.getElementById("profCollege").value = state.user.collegeName || "";
-        document.getElementById("profDept").value = state.user.department || "";
-        document.getElementById("profYear").value = state.user.academicYear || "";
-        document.getElementById("profSem").value = state.user.semester || "";
-        document.getElementById("profSection").value = state.user.section || "";
+        setSelectFieldValue("profDept", state.user.department, "CSE");
+        setSelectFieldValue("profYear", state.user.academicYear, "2nd Year");
+        setSelectFieldValue("profSem", state.user.semester, "Semester 4");
+        setSelectFieldValue("profSection", state.user.section, "A");
         document.getElementById("profSkills").value = (state.user.skills || []).join(", ");
         document.getElementById("profCareer").value = state.user.careerGoal || "";
         document.getElementById("profHobbies").value = state.user.hobbies || "";
@@ -3145,13 +3167,21 @@ async function saveProfileToAccount({ showSuccessToast = false, includeAvatar = 
         }
         document.getElementById("sidebarName").textContent = res.user.fullName;
         document.getElementById("sidebarMeta").textContent = `${res.user.department} • ${res.user.semester || res.user.role}`;
+        const welcomeSub = document.getElementById("welcomeSubtitle");
+        if (welcomeSub) {
+            welcomeSub.textContent = `${res.user.collegeName} • ${res.user.department} (${res.user.semester || "Campus Member"}) • ID: ${res.user.studentId || "Registered"}`;
+        }
+        const aiRec = document.getElementById("aiRecSummary");
+        if (aiRec) {
+            aiRec.textContent = `Personalized for ${res.user.department} (${res.user.semester || "All"}): Explore campus blocks on the satellite map, branch library shelves, active discussions, and live MCQ challenges.`;
+        }
         setProfileSavePill(
             profileDirty ? "Cropped photo ready — click Save Profile Changes" : "Saved to Account ✓",
             profileDirty ? "pill pill-amber" : "pill pill-emerald"
         );
         if (showSuccessToast) {
             showToast(res.message);
-            loadOverview();
+            await loadOverview();
         }
     } catch (err) {
         setProfileSavePill("Save failed", "pill pill-rose");
@@ -3201,6 +3231,7 @@ document.getElementById("profileForm").addEventListener("submit", async (e) => {
     await saveProfileToAccount({ showSuccessToast: true, includeAvatar: true });
     if (state.user) {
         saveAccountMemory({ profileAvatarUpdatedAt: new Date().toISOString() });
+        await flushAccountMemory();
     }
 });
 

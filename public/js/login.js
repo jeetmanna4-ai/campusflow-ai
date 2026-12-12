@@ -48,6 +48,14 @@ if (params.get("verify_error")) {
     showAlert(params.get("verify_error"), "error");
 } else if (params.get("oauth_error")) {
     showAlert(params.get("oauth_error"), "error");
+} else {
+    apiRequest("/api/auth/me", { skipAuthRedirect: true })
+        .then((me) => {
+            if (me?.user?.id) {
+                window.location.replace("/dashboard");
+            }
+        })
+        .catch(() => {});
 }
 
 apiRequest("/api/auth/providers", { skipAuthRedirect: true })

@@ -162,7 +162,7 @@ router.get("/notifications/stream", (req, res) => {
 
     if (ENV.IS_SERVERLESS) {
         const snapshot = getNotificationSnapshot(req.user.id);
-        res.write(`retry: 12000\nevent: notifications\ndata: ${JSON.stringify(snapshot)}\n\n`);
+        res.write(`retry: 30000\nevent: notifications\ndata: ${JSON.stringify(snapshot)}\n\n`);
         return res.end();
     }
 
