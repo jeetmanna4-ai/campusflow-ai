@@ -5,22 +5,22 @@
     --g-green: #34a853;
     --g-spectrum: linear-gradient(90deg, #4285f4 0%, #ea4335 34%, #fbbc05 68%, #34a853 100%);
 
-    --bg-canvas: #dfeaff;
+    --bg-canvas: #e8f0fe;
     --bg-gradient:
-        radial-gradient(circle at 8% 10%, rgba(66, 133, 244, 0.40), transparent 40%),
-        radial-gradient(circle at 92% 10%, rgba(234, 67, 53, 0.34), transparent 38%),
-        radial-gradient(circle at 88% 88%, rgba(52, 168, 83, 0.38), transparent 40%),
-        radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.36), transparent 40%),
-        linear-gradient(135deg, #d2e3fc 0%, #fad2cf 34%, #feefc3 68%, #ceead6 100%);
+        radial-gradient(circle at 8% 10%, rgba(66, 133, 244, 0.25), transparent 40%),
+        radial-gradient(circle at 92% 10%, rgba(234, 67, 53, 0.20), transparent 38%),
+        radial-gradient(circle at 88% 88%, rgba(52, 168, 83, 0.23), transparent 40%),
+        radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.21), transparent 40%),
+        linear-gradient(135deg, #e1ecff 0%, #fce1df 34%, #fef3d1 68%, #dcf4e2 100%);
 
-    --surface-white: rgba(235, 243, 255, 0.78);
-    --surface-solid: #e4eeff;
-    --surface-soft: #d7e5fd;
-    --surface-tint: #c6dafb;
-    --input-bg: #f1f6ff;
+    --surface-white: rgba(242, 246, 255, 0.84);
+    --surface-solid: #eef4ff;
+    --surface-soft: #e3ecfd;
+    --surface-tint: #d5e3fc;
+    --input-bg: #f5f9ff;
 
-    --border-soft: rgba(66, 133, 244, 0.34);
-    --border-strong: rgba(66, 133, 244, 0.66);
+    --border-soft: rgba(66, 133, 244, 0.26);
+    --border-strong: rgba(66, 133, 244, 0.54);
 
     --sky-500: #4285f4;
     --sky-600: #1a73e8;
@@ -57,20 +57,20 @@
 [data-theme="dark"] {
     --bg-canvas: #070b14;
     --bg-gradient:
-        radial-gradient(circle at 10% 10%, rgba(66, 133, 244, 0.34), transparent 42%),
-        radial-gradient(circle at 90% 12%, rgba(234, 67, 53, 0.28), transparent 40%),
-        radial-gradient(circle at 86% 88%, rgba(52, 168, 83, 0.30), transparent 42%),
-        radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.26), transparent 40%),
+        radial-gradient(circle at 10% 10%, rgba(66, 133, 244, 0.26), transparent 42%),
+        radial-gradient(circle at 90% 12%, rgba(234, 67, 53, 0.20), transparent 40%),
+        radial-gradient(circle at 86% 88%, rgba(52, 168, 83, 0.22), transparent 42%),
+        radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.18), transparent 40%),
         linear-gradient(145deg, #071126 0%, #141029 36%, #131c2e 68%, #071f1a 100%);
 
-    --surface-white: rgba(15, 26, 48, 0.80);
+    --surface-white: rgba(15, 25, 46, 0.84);
     --surface-solid: #111f3b;
     --surface-soft: #17294d;
     --surface-tint: #1d335e;
     --input-bg: #0c162b;
 
-    --border-soft: rgba(102, 157, 246, 0.34);
-    --border-strong: rgba(251, 188, 5, 0.56);
+    --border-soft: rgba(102, 157, 246, 0.28);
+    --border-strong: rgba(251, 188, 5, 0.48);
 
     --sky-500: #669df6;
     --sky-600: #8ab4f8;
@@ -133,25 +133,52 @@ textarea:focus-visible {
 }
 
 .card-3d {
+    position: relative;
     background:
-        linear-gradient(135deg, rgba(66, 133, 244, 0.15) 0%, rgba(234, 67, 53, 0.10) 34%, rgba(251, 188, 5, 0.13) 68%, rgba(52, 168, 83, 0.15) 100%),
+        linear-gradient(135deg, rgba(66, 133, 244, 0.09) 0%, rgba(234, 67, 53, 0.06) 34%, rgba(251, 188, 5, 0.08) 68%, rgba(52, 168, 83, 0.09) 100%),
         var(--surface-white);
-    border: 1.5px solid var(--border-soft);
+    border: 1px solid var(--border-soft);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: var(--shadow-3d);
     border-radius: var(--radius-md);
-    transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease), background var(--ease);
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1), border-color var(--ease), background var(--ease);
 }
 
 [data-theme="dark"] .card-3d {
     background:
-        linear-gradient(135deg, rgba(66, 133, 244, 0.18) 0%, rgba(234, 67, 53, 0.12) 34%, rgba(251, 188, 5, 0.13) 68%, rgba(52, 168, 83, 0.17) 100%),
+        linear-gradient(135deg, rgba(66, 133, 244, 0.12) 0%, rgba(234, 67, 53, 0.08) 34%, rgba(251, 188, 5, 0.09) 68%, rgba(52, 168, 83, 0.11) 100%),
         var(--surface-white);
 }
 
+.card-3d-hover {
+    overflow: hidden;
+}
+
+.card-3d-hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.24), transparent 72%);
+    opacity: 0;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+    z-index: 2;
+}
+
+[data-theme="dark"] .card-3d-hover::after {
+    background: radial-gradient(circle 240px at var(--mx, 50%) var(--my, 50%), rgba(138, 180, 248, 0.16), transparent 72%);
+}
+
+.card-3d-hover:hover::after {
+    opacity: 1;
+}
+
 .card-3d-hover:hover {
-    transform: perspective(900px) translateY(-4px) rotateX(1deg);
+    transform: perspective(1000px) translate3d(0, -6px, 8px) rotateX(2deg);
     box-shadow: var(--shadow-3d-hover);
     border-color: var(--border-strong);
 }
@@ -282,8 +309,8 @@ textarea:focus-visible {
 }
 
 .pill-cyan {
-    border-color: rgba(66, 133, 244, 0.62);
-    background: rgba(66, 133, 244, 0.24);
+    border-color: rgba(66, 133, 244, 0.48);
+    background: rgba(66, 133, 244, 0.17);
     color: #174ea6;
 }
 
@@ -292,8 +319,8 @@ textarea:focus-visible {
 }
 
 .pill-sky {
-    border-color: rgba(66, 133, 244, 0.64);
-    background: rgba(66, 133, 244, 0.26);
+    border-color: rgba(66, 133, 244, 0.50);
+    background: rgba(66, 133, 244, 0.18);
     color: #174ea6;
 }
 
@@ -302,8 +329,8 @@ textarea:focus-visible {
 }
 
 .pill-emerald {
-    border-color: rgba(52, 168, 83, 0.66);
-    background: rgba(52, 168, 83, 0.26);
+    border-color: rgba(52, 168, 83, 0.52);
+    background: rgba(52, 168, 83, 0.18);
     color: #0d652d;
 }
 
@@ -312,8 +339,8 @@ textarea:focus-visible {
 }
 
 .pill-amber {
-    border-color: rgba(251, 188, 5, 0.78);
-    background: rgba(251, 188, 5, 0.28);
+    border-color: rgba(251, 188, 5, 0.62);
+    background: rgba(251, 188, 5, 0.20);
     color: #8f4900;
 }
 
@@ -322,8 +349,8 @@ textarea:focus-visible {
 }
 
 .pill-rose {
-    border-color: rgba(234, 67, 53, 0.66);
-    background: rgba(234, 67, 53, 0.26);
+    border-color: rgba(234, 67, 53, 0.52);
+    background: rgba(234, 67, 53, 0.18);
     color: #a50e0e;
 }
 
@@ -387,21 +414,24 @@ textarea:focus-visible {
 
 @keyframes float3d {
     0%, 100% {
-        transform: translateY(0px) rotateX(0deg);
+        transform: perspective(900px) translate3d(0px, 0px, 0px) rotateX(0deg) rotateY(0deg);
     }
-    50% {
-        transform: translateY(-7px) rotateX(2deg);
+    33% {
+        transform: perspective(900px) translate3d(0px, -8px, 14px) rotateX(3.5deg) rotateY(-2.5deg);
+    }
+    66% {
+        transform: perspective(900px) translate3d(0px, -5px, 10px) rotateX(-2deg) rotateY(3deg);
     }
 }
 
 @keyframes fadeIn {
     from {
         opacity: 0;
-        transform: translateY(10px) scale(0.992);
+        transform: perspective(950px) translate3d(0, 14px, -16px) rotateX(-3.5deg) scale(0.985);
     }
     to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: perspective(950px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
     }
 }
 
@@ -519,24 +549,24 @@ textarea:focus-visible {
 /* OVERVIEW DYNAMIC SCENARIO BACKDROPS (THEME-ADAPTIVE LIGHT & DARK) */
 
 .reel-scenario-stage {
-    background: linear-gradient(135deg, #c6dafb 0%, #f9cbc7 35%, #fde293 68%, #b7e4c7 100%);
-    transition: background 600ms ease, border-color 300ms ease, box-shadow 300ms ease;
+    background: linear-gradient(135deg, #d7e6fc 0%, #fbdad7 35%, #feebc0 68%, #cdeed8 100%);
+    transition: background 600ms ease, border-color 300ms ease, box-shadow 300ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reel-scenario-stage[data-scene-index="1"] {
-    background: linear-gradient(135deg, #aecbfa 0%, #f6aea9 52%, #fde293 100%);
+    background: linear-gradient(135deg, #c6dcfb 0%, #f9c6c2 52%, #feebc0 100%);
 }
 
 .reel-scenario-stage[data-scene-index="2"] {
-    background: linear-gradient(135deg, #fde293 0%, #a8dab5 50%, #aecbfa 100%);
+    background: linear-gradient(135deg, #feebc0 0%, #c1e9cd 50%, #c6dcfb 100%);
 }
 
 .reel-scenario-stage[data-scene-index="3"] {
-    background: linear-gradient(135deg, #a8dab5 0%, #aecbfa 52%, #f6aea9 100%);
+    background: linear-gradient(135deg, #c1e9cd 0%, #c6dcfb 52%, #f9c6c2 100%);
 }
 
 .reel-scenario-stage .video-reel-hud {
-    background: linear-gradient(180deg, rgba(232, 240, 254, 0.18) 0%, rgba(232, 240, 254, 0.50) 62%, rgba(226, 236, 255, 0.84) 100%);
+    background: linear-gradient(180deg, rgba(236, 243, 255, 0.14) 0%, rgba(236, 243, 255, 0.44) 62%, rgba(232, 240, 254, 0.78) 100%);
     color: var(--text-primary);
 }
 
@@ -632,12 +662,12 @@ textarea:focus-visible {
     position: absolute;
     border-radius: 50%;
     filter: blur(40px);
-    opacity: 0.72;
+    opacity: 0.56;
     transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), background 900ms ease;
 }
 
 [data-theme="dark"] .reel-scenario-orb {
-    opacity: 0.78;
+    opacity: 0.64;
 }
 
 .reel-scenario-orb.orb-a {

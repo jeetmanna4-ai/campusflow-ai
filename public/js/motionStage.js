@@ -2,6 +2,48 @@
  * Lightweight 3D motion engine, ambient particle canvas, and cinematic video-reel hero loop.
  */
 
+const GOOGLE_RGB = [
+    "66, 133, 244",   // Blue
+    "234, 67, 53",    // Red
+    "251, 188, 5",    // Yellow
+    "52, 168, 83"     // Green
+];
+
+const CUBE_VERTS = [
+    [-1, -1, -1], [1, -1, -1], [1, 1, -1], [-1, 1, -1],
+    [-1, -1, 1],  [1, -1, 1],  [1, 1, 1],  [-1, 1, 1]
+];
+const CUBE_EDGES = [
+    [0, 1], [1, 2], [2, 3], [3, 0],
+    [4, 5], [5, 6], [6, 7], [7, 4],
+    [0, 4], [1, 5], [2, 6], [3, 7]
+];
+
+const OCTA_VERTS = [
+    [0, -1.35, 0], [1.1, 0, 0], [0, 0, 1.1],
+    [-1.1, 0, 0], [0, 0, -1.1], [0, 1.35, 0]
+];
+const OCTA_EDGES = [
+    [0, 1], [0, 2], [0, 3], [0, 4],
+    [5, 1], [5, 2], [5, 3], [5, 4],
+    [1, 2], [2, 3], [3, 4], [4, 1]
+];
+
+function rotatePoint3D(pt, ax, ay, az) {
+    let [x, y, z] = pt;
+    const cx = Math.cos(ax), sx = Math.sin(ax);
+    const cy = Math.cos(ay), sy = Math.sin(ay);
+    const cz = Math.cos(az), sz = Math.sin(az);
+
+    const y1 = y * cx - z * sx;
+    const z1 = y * sx + z * cx;
+    const x2 = x * cy + z1 * sy;
+    const z2 = -x * sy + z1 * cy;
+    const x3 = x2 * cz - y1 * sz;
+    const y3 = x2 * sz + y1 * cz;
+    return [x3, y3, z2];
+}
+
 export function initAmbientMotionCanvas() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (document.getElementById("bgMotionCanvas")) return;
@@ -17,14 +59,42 @@ export function initAmbientMotionCanvas() {
     let w = 0;
     let h = 0;
     let rafId = null;
+    let pointerOffsetX = 0;
+    let pointerOffsetY = 0;
+    let targetOffsetX = 0;
+    let targetOffsetY = 0;
 
-    const particles = Array.from({ length: 42 }, (_, i) => ({
+    window.addEventListener("pointermove", (e) => {
+        if (!w || !h) return;
+        targetOffsetX = (e.clientX / w - 0.5) * 28;
+        targetOffsetY = (e.clientY / h - 0.5) * 20;
+    }, { passive: true });
+
+    const particles = Array.from({ length: 40 }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
-        z: 0.3 + Math.random() * 0.7,
-        vx: (Math.random() - 0.5) * 0.00022,
-        vy: (Math.random() - 0.5) * 0.00018,
-        r: 1.4 + (i % 3) * 1.1
+        z: 0.35 + Math.random() * 0.85,
+        vx: (Math.random() - 0.5) * 0.00024,
+        vy: (Math.random() - 0.5) * 0.0002,
+        r: 1.5 + (i % 3) * 1.15,
+        rgb: GOOGLE_RGB[i % GOOGLE_RGB.length]
+    }));
+
+    const shapes3d = Array.from({ length: 8 }, (_, i) => ({
+        x: 0.08 + (i / 8) * 0.84 + (Math.random() - 0.5) * 0.08,
+        y: 0.12 + ((i * 37) % 76) / 100,
+        z: 0.55 + (i % 4) * 0.18,
+        vx: (Math.random() - 0.5) * 0.00014,
+        vy: -0.00008 - Math.random() * 0.00012,
+        ax: Math.random() * Math.PI * 2,
+        ay: Math.random() * Math.PI * 2,
+        az: Math.random() * Math.PI * 2,
+        rax: 0.003 + Math.random() * 0.004,
+        ray: 0.004 + Math.random() * 0.005,
+        raz: 0.002 + Math.random() * 0.003,
+        size: 16 + (i % 3) * 8,
+        isOcta: i % 2 === 1,
+        rgb: GOOGLE_RGB[i % GOOGLE_RGB.length]
     }));
 
     function resize() {
@@ -43,41 +113,81 @@ export function initAmbientMotionCanvas() {
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
         ctx.clearRect(0, 0, w, h);
 
-        const dotColor = isDark ? "56, 189, 248" : "29, 78, 216";
-        const lineColor = isDark ? "34, 211, 238" : "2, 132, 199";
+        pointerOffsetX += (targetOffsetX - pointerOffsetX) * 0.05;
+        pointerOffsetY += (targetOffsetY - pointerOffsetY) * 0.05;
 
+        // 1. 3D floating depth particles & network connections
         for (let i = 0; i < particles.length; i += 1) {
             const p = particles[i];
-            p.x += p.vx * (0.6 + p.z);
-            p.y += p.vy * (0.6 + p.z);
+            p.x += p.vx * (0.65 + p.z);
+            p.y += p.vy * (0.65 + p.z);
             if (p.x < 0) p.x = 1;
             if (p.x > 1) p.x = 0;
             if (p.y < 0) p.y = 1;
             if (p.y > 1) p.y = 0;
 
-            const px = p.x * w;
-            const py = p.y * h;
+            const px = p.x * w + pointerOffsetX * p.z;
+            const py = p.y * h + pointerOffsetY * p.z;
 
             for (let j = i + 1; j < particles.length; j += 1) {
                 const q = particles[j];
-                const dx = px - q.x * w;
-                const dy = py - q.y * h;
-                const dist = Math.hypot(dx, dy);
-                if (dist < 145) {
-                    const alpha = (1 - dist / 145) * (isDark ? 0.16 : 0.09);
-                    ctx.strokeStyle = `rgba(${lineColor}, ${alpha.toFixed(3)})`;
-                    ctx.lineWidth = 1;
+                const qx = q.x * w + pointerOffsetX * q.z;
+                const qy = q.y * h + pointerOffsetY * q.z;
+                const dist = Math.hypot(px - qx, py - qy);
+                if (dist < 140) {
+                    const alpha = (1 - dist / 140) * (isDark ? 0.16 : 0.11);
+                    ctx.strokeStyle = `rgba(${p.rgb}, ${alpha.toFixed(3)})`;
+                    ctx.lineWidth = 0.9;
                     ctx.beginPath();
                     ctx.moveTo(px, py);
-                    ctx.lineTo(q.x * w, q.y * h);
+                    ctx.lineTo(qx, qy);
                     ctx.stroke();
                 }
             }
 
-            ctx.fillStyle = `rgba(${dotColor}, ${(isDark ? 0.34 : 0.22) * p.z})`;
+            ctx.fillStyle = `rgba(${p.rgb}, ${((isDark ? 0.34 : 0.24) * p.z).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(px, py, p.r * p.z, 0, Math.PI * 2);
             ctx.fill();
+        }
+
+        // 2. Real-time rotating 3D polyhedra (wireframe cubes & octahedra)
+        const fov = 260;
+        for (const s of shapes3d) {
+            s.x += s.vx;
+            s.y += s.vy;
+            if (s.x < -0.05) s.x = 1.05;
+            if (s.x > 1.05) s.x = -0.05;
+            if (s.y < -0.06) s.y = 1.06;
+            if (s.y > 1.06) s.y = -0.06;
+
+            s.ax += s.rax;
+            s.ay += s.ray;
+            s.az += s.raz;
+
+            const cx = s.x * w + pointerOffsetX * 1.35 * s.z;
+            const cy = s.y * h + pointerOffsetY * 1.35 * s.z;
+            const verts = s.isOcta ? OCTA_VERTS : CUBE_VERTS;
+            const edges = s.isOcta ? OCTA_EDGES : CUBE_EDGES;
+
+            const projected = verts.map((pt) => {
+                const [rx, ry, rz] = rotatePoint3D(pt, s.ax, s.ay, s.az);
+                const scale = fov / (fov + rz * s.size + 140);
+                return [
+                    cx + rx * s.size * s.z * scale * 1.5,
+                    cy + ry * s.size * s.z * scale * 1.5
+                ];
+            });
+
+            const strokeAlpha = (isDark ? 0.24 : 0.18) * s.z;
+            ctx.strokeStyle = `rgba(${s.rgb}, ${strokeAlpha.toFixed(3)})`;
+            ctx.lineWidth = 1.25;
+            ctx.beginPath();
+            for (const [a, b] of edges) {
+                ctx.moveTo(projected[a][0], projected[a][1]);
+                ctx.lineTo(projected[b][0], projected[b][1]);
+            }
+            ctx.stroke();
         }
 
         rafId = requestAnimationFrame(draw);
@@ -98,22 +208,37 @@ export function initAmbientMotionCanvas() {
 export function bind3DTiltEffects() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+    const SELECTOR = ".card-3d-hover, .video-reel-stage, .jnct-hero-campus-card, .hero-welcome";
+    let activeCard = null;
+
     document.addEventListener("pointermove", (e) => {
-        const card = e.target.closest?.(".card-3d-hover, .video-reel-stage, .jnct-hero-campus-card");
+        const card = e.target.closest?.(SELECTOR);
         if (!card) return;
+        if (card.closest(".sat-viewport") || card.closest(".campus-3d-viewport")) return;
+
+        if (activeCard && activeCard !== card) {
+            activeCard.style.transform = "";
+        }
+        activeCard = card;
+
         const rect = card.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
-        const x = (e.clientX - rect.left) / rect.width - 0.5;
-        const y = (e.clientY - rect.top) / rect.height - 0.5;
-        const rx = (-y * 5.2).toFixed(2);
-        const ry = (x * 5.8).toFixed(2);
-        card.style.transform = `perspective(1050px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
-    });
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        const x = nx - 0.5;
+        const y = ny - 0.5;
+        const rx = (-y * 7.2).toFixed(2);
+        const ry = (x * 8.2).toFixed(2);
+        card.style.setProperty("--mx", `${(nx * 100).toFixed(1)}%`);
+        card.style.setProperty("--my", `${(ny * 100).toFixed(1)}%`);
+        card.style.transform = `perspective(1000px) rotateX(${rx}deg) rotateY(${ry}deg) translate3d(0, -6px, 10px) scale3d(1.01, 1.01, 1.01)`;
+    }, { passive: true });
 
     document.addEventListener("pointerout", (e) => {
-        const card = e.target.closest?.(".card-3d-hover, .video-reel-stage, .jnct-hero-campus-card");
+        const card = e.target.closest?.(SELECTOR);
         if (card && !card.contains(e.relatedTarget)) {
             card.style.transform = "";
+            if (activeCard === card) activeCard = null;
         }
     });
 }
