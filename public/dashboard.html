@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JNCT College | CampusFlow AI &mdash; Your Campus. One Smart Platform.</title>
+    <link rel="stylesheet" href="/css/theme.css">
+    <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+
+<body>
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <div class="app-shell">
+        <!-- Sidebar Navigation -->
+        <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+            <div class="sidebar-head">
+                <div class="brand-lockup">
+                    <div class="brand-badge-3d" aria-hidden="true">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.1">
+                            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                        </svg>
+                    </div>
+                    <div>
+                        <strong style="display:block; font-size:1rem;">CampusFlow AI &bull; JNCT</strong>
+                        <span style="font-size:0.72rem; color:var(--sky-600); font-weight:700;">JNCT College &bull; One
+                            Smart Platform</span>
+                    </div>
+                </div>
+                <button type="button" id="closeSidebarBtn" class="sidebar-close-btn"
+                    aria-label="Close menu">&times;</button>
+            </div>
+
+            <nav class="nav-stack">
+                <button type="button" class="nav-btn active" data-section="overview"><span>&#9728;
+                        Overview</span></button>
+                <button type="button" class="nav-btn" data-section="rooms"><span>&#128752; Satellite Campus
+                        Map</span></button>
+                <button type="button" class="nav-btn" data-section="location"><span>&#128205; JNCT College
+                        Location</span></button>
+                <button type="button" class="nav-btn" data-section="canteen"><span>&#127869; Canteen &amp; Food
+                        Court</span></button>
+                <button type="button" class="nav-btn" data-section="timetable"><span>&#128197; Weekly
+                        Timetable</span></button>
+                <button type="button" class="nav-btn" data-section="library">
+                    <span>&#128218; Smart Library</span>
+                    <span id="badge-library" class="nav-unread-pill" hidden>0</span>
+                </button>
+                <button type="button" class="nav-btn" data-section="notices">
+                    <span>&#128226; Noticeboard</span>
+                    <span id="badge-notices" class="nav-unread-pill" hidden>0</span>
+                </button>
+                <button type="button" class="nav-btn" data-section="pyqs">
+                    <span>&#128216; RGPV PYQs</span>
+                </button>
+                <button type="button" class="nav-btn" data-section="news">
+                    <span>&#127760; Overworld &amp; India News</span>
+                    <span id="badge-news" class="nav-unread-pill" style="background:linear-gradient(135deg,#0ea5e9,#10b981);color:#fff;">LIVE</span>
+                </button>
+                <button type="button" class="nav-btn" data-section="community">
+                    <span>&#128172; Student Community</span>
+                    <span id="badge-community" class="nav-unread-pill" hidden>0</span>
+                </button>
+                <button type="button" class="nav-btn" data-section="quizzes">
+                    <span>&#9889; Skill Arena &amp; Games</span>
+                    <span id="badge-quizzes" class="nav-unread-pill" hidden>0</span>
+                </button>
+                <button type="button" class="nav-btn" data-section="clubs">
+                    <span>&#127942; Clubs &amp; Leaders</span>
+                    <span id="badge-clubs" class="nav-unread-pill" hidden>0</span>
+                </button>
+                <button type="button" class="nav-btn" data-section="placement"><span>&#127891; Placement &amp; Alumni</span></button>
+                <button type="button" class="nav-btn" data-section="faculty"><span>&#128105;&#8205;&#127979; Faculty
+                        Details</span></button>
+                <button type="button" class="nav-btn" data-section="profile"><span>&#128100; Profile &amp; Match
+                        History</span></button>
+                <button type="button" id="navAdminBtn" class="nav-btn" data-section="admin" hidden><span>&#128737; Admin
+                        &amp; Staff</span></button>
+            </nav>
+
+            <div class="sidebar-profile-card">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <div id="sidebarAvatar" class="avatar-sm">--</div>
+                    <div style="min-width:0;">
+                        <strong id="sidebarName"
+                            style="display:block; font-size:0.86rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Loading...</strong>
+                        <span id="sidebarMeta"
+                            style="font-size:0.74rem; color:var(--text-muted); display:block;">--</span>
+                    </div>
+                </div>
+                <span id="sidebarRolePill" class="pill pill-sky">Role: student</span>
+            </div>
+        </aside>
+
+        <!-- Main Column -->
+        <div class="main-area">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button type="button" id="mobileMenuBtn" class="mobile-menu-btn"
+                        aria-label="Open menu">&#9776;</button>
+                    <div class="global-search-box">
+                        <span class="search-icon">&#128269;</span>
+                        <input type="search" id="globalSearchInput"
+                            placeholder="Search blocks, rooms, books, RGPV/JNCT notices, community, clubs, faculty..."
+                            autocomplete="off">
+                        <div id="globalSearchDropdown" class="search-dropdown" hidden></div>
+                    </div>
+                </div>
+
+                <div class="topbar-actions">
+                    <button type="button" id="themeToggleBtn" class="theme-toggle-btn"
+                        aria-label="Switch light or dark theme"></button>
+
+                    <div class="notif-wrap">
+                        <button type="button" id="notifBellBtn" class="btn btn-secondary btn-sm">
+                            &#128276; <span class="hide-mobile">Alerts</span>
+                            <span id="notifUnreadBadge" class="notif-badge" hidden>0</span>
+                        </button>
+                        <div id="notifDropdown" class="notif-dropdown" hidden></div>
+                    </div>
+
+                    <button type="button" id="logoutBtn" class="btn btn-ghost btn-sm">Logout</button>
+                </div>
+            </header>
+
+            <div id="toastBanner" class="toast-banner" hidden></div>
+
+            <main class="content-wrap">
+                <div id="statusNoticeBanner" class="alert alert-info">
+                    <strong>Data Source Transparency:</strong>
+                    <span id="statusNoticeText">Loading institutional integration status...</span>
+                </div>
+
+                <!-- 1. OVERVIEW -->
+                <section id="section-overview" class="view-section animate-in">
+                    <div class="hero-welcome">
+                        <div>
+                            <span class="pill pill-cyan">Your Campus. One Smart Platform.</span>
+                            <h1 id="welcomeTitle" style="font-size:clamp(1.4rem,2.6vw,2rem); margin:8px 0 4px;">Welcome
+                                to CampusFlow AI</h1>
+                            <p id="welcomeSubtitle" style="color:var(--text-secondary); font-size:0.93rem;">Loading your
+                                personalized smart-campus hub...</p>
+                        </div>
+                        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                            <button type="button" id="heroAskAiBtn" class="btn btn-primary">Open Gemini AI
+                                Assistant</button>
+                            <button type="button" class="btn btn-secondary" data-jump="placement">&#127891; Placement &amp;
+                                Alumni</button>
+                            <button type="button" class="btn btn-secondary" data-jump="notices">&#128226; Live
+                                Noticeboard</button>
+                            <button type="button" class="btn btn-secondary" data-jump="pyqs">&#128216; RGPV PYQs
+                                Archive</button>
+                            <button type="button" class="btn btn-secondary" data-jump="location">&#128205; JNCT
+                                College Location</button>
+                            <button type="button" class="btn btn-secondary" data-jump="canteen">&#127869; JNCT
+                                Canteen</button>
+                            <button type="button" class="btn btn-secondary" data-jump="timetable">&#128197; Weekly
+                                Timetable</button>
+                            <button type="button" class="btn btn-secondary" data-jump="quizzes">&#9889; Skill Games &amp;
+                                Arena &rarr;</button>
+                        </div>
+                    </div>
+
+                    <div id="dashVideoReel" class="video-reel-stage reel-scenario-stage" style="margin-top:16px;" aria-label="JNCT Affiliated to RGPV Smart Campus Showcase">
+                        <div class="reel-scenario-backdrop" aria-hidden="true">
+                            <div class="reel-scenario-grid"></div>
+                            <div class="reel-scenario-orb orb-a"></div>
+                            <div class="reel-scenario-orb orb-b"></div>
+                            <div class="reel-rgpv-watermark">AFFILIATED TO RGPV &bull; BHOPAL (M.P.)</div>
+                        </div>
+                        <div class="video-reel-hud" style="min-height:195px;">
+                            <div class="video-reel-top">
+                                <span class="live-motion-badge"><span class="live-dot"></span> <span data-reel-tag>SCENE 01 / 04 &bull; AFFILIATED TO RGPV</span></span>
+                                <span class="pill pill-cyan">JNCT Bhopal &bull; Affiliated to RGPV</span>
+                            </div>
+                            <div class="video-reel-bottom">
+                                <h3 data-reel-title>Jai Narain College of Technology &bull; Affiliated to RGPV</h3>
+                                <p data-reel-sub>Interactive 3D campus navigation, live room directories &amp; RGPV-aligned academic hub.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="overviewStats" class="grid-4" style="margin-top:16px;"></div>
+
+                    <div class="grid-2" style="margin-top:18px;">
+                        <div class="card-3d" style="padding:20px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <h3>AI Personalized Recommendations</h3>
+                                <span class="pill pill-sky">Branch &amp; Semester Aware</span>
+                            </div>
+                            <p id="aiRecSummary"
+                                style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:12px;"></p>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" id="askPersonalizedAiBtn" class="btn btn-primary btn-sm">Get
+                                    Gemini Study &amp; Facility Plan</button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-jump="library">Browse Branch
+                                    Books</button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-jump="rooms">Explore
+                                    Satellite Map</button>
+                            </div>
+                        </div>
+
+                        <div class="card-3d" style="padding:20px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <h3>Library Due Dates &amp; Active Challenges</h3>
+                                <span class="pill pill-amber">Actionable</span>
+                            </div>
+                            <div id="overviewActionFeed" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-3" style="margin-top:18px;">
+                        <div class="card-3d" style="padding:18px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <h4>Latest Academic Notices</h4>
+                                <button type="button" class="btn btn-ghost btn-sm" data-jump="notices">All
+                                    &rarr;</button>
+                            </div>
+                            <div id="overviewNoticesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                        <div class="card-3d" style="padding:18px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <h4>Active Community Threads</h4>
+                                <button type="button" class="btn btn-ghost btn-sm" data-jump="community">Forum
+                                    &rarr;</button>
+                            </div>
+                            <div id="overviewPostsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                        <div class="card-3d" style="padding:18px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                                <h4>Upcoming Club Events</h4>
+                                <button type="button" class="btn btn-ghost btn-sm" data-jump="clubs">Clubs
+                                    &rarr;</button>
+                            </div>
+                            <div id="overviewEventsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                    </div>
+
+                    <div id="accountMemoryCard" class="card-3d" style="padding:20px; margin-top:18px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3>Personal Account Memory &amp; Saved Study Notes</h3>
+                                <p style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">Saved
+                                    automatically to your account database (theme, tab, filters, Gemini AI chat history,
+                                    &amp; personal notes)—never lost on logout.</p>
+                            </div>
+                            <span id="memorySyncPill" class="pill pill-emerald">Synced to Account</span>
+                        </div>
+                        <form id="memoryNoteForm" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                            <input type="text" id="memoryNoteInput"
+                                placeholder="Save a personal reminder, formula, syllabus topic, or book note..."
+                                maxlength="240" required
+                                style="flex:1; min-width:220px; padding:9px 12px; border-radius:10px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <button type="submit" class="btn btn-primary btn-sm">Save to My Account</button>
+                        </form>
+                        <div id="memoryNotesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                </section>
+
+                <!-- 2. JNCT COLLEGE 3D CAMPUS BUILDING VIEW -->
+                <section id="section-rooms" class="view-section animate-in" hidden>
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <span class="pill pill-cyan">3D Campus View</span>
+                            <h2 style="margin-top:4px;">JNCT COLLEGE, BHOPAL, MADHYA PRADESH</h2>
+                        </div>
+                    </div>
+
+                    <div id="satStageCard" class="sat-stage-card sat-navy-theme">
+                        <div class="jnct-blueprint-header">
+                            <div class="jnct-bp-brand">
+                                <span class="jnct-bp-kicker">JNCT SMART CAMPUS &bull; 3D ARCHITECTURAL VIEW</span>
+                                <h3>JNCT COLLEGE, BHOPAL, MADHYA PRADESH</h3>
+                            </div>
+                        </div>
+
+                        <div class="sat-controls-bar sat-navy-controls">
+                            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                                <span id="satZoomLabel" class="pill pill-cyan">100% Zoom</span>
+                                <span class="sat-hint-chip">Fixed 3D Campus Building &bull; Use + / &minus; buttons to
+                                    zoom</span>
+                            </div>
+                        </div>
+
+                        <div id="satViewport" class="sat-viewport sat-navy-viewport campus-3d-viewport" tabindex="0"
+                            role="region"
+                            aria-label="JNCT College Fixed 3D Campus Building View. Use top-right + and - controls to zoom.">
+                            <div class="sat-floating-controls" role="toolbar" aria-label="3D Campus Controls">
+                                <button type="button" id="satZoomIn" class="sat-ctrl-btn" title="Zoom In (+)"
+                                    aria-label="Zoom In">+</button>
+                                <button type="button" id="satZoomOut" class="sat-ctrl-btn" title="Zoom Out (-)"
+                                    aria-label="Zoom Out">&minus;</button>
+                                <button type="button" id="satResetBtn" class="sat-ctrl-btn" title="Reset 3D View (0)"
+                                    aria-label="Reset 3D View">&#8634;</button>
+                                <button type="button" id="satFullscreenBtn" class="sat-ctrl-btn"
+                                    title="Toggle Fullscreen" aria-label="Toggle Fullscreen">&#9974;</button>
+                            </div>
+
+                            <div id="satWorld" class="campus-3d-world">
+                                <div class="campus-3d-pedestal">
+                                    <div class="campus-3d-shadow" aria-hidden="true"></div>
+                                    <div class="campus-3d-frame">
+                                        <img src="/images/jnct-campus-3d.png" alt="JNCT College 3D Campus Building"
+                                            class="campus-3d-img" draggable="false">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2B. JNCT COLLEGE LOCATION (GEOGRAPHICAL LOCATION & DIRECTIONS) -->
+                <section id="section-location" class="view-section animate-in" hidden>
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:6px;">
+                                <span class="pill pill-emerald">&#128205; Official Campus Geography</span>
+                                <span class="pill">Separate from Internal Block &amp; Room Map</span>
+                            </div>
+                            <h2>JNCT College Location</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Verified real-world geographical
+                                map, satellite toggle, and turn-by-turn directions for JNCT College, Bhopal.</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" data-jump="rooms">Open Internal Room
+                                Map &rarr;</button>
+                            <a id="jnctDirectionsTopBtn" class="btn btn-primary btn-sm"
+                                href="https://www.google.com/maps/dir/?api=1&destination=23.3194362,77.4131328"
+                                target="_blank" rel="noopener noreferrer">Get Directions &#8599;</a>
+                        </div>
+                    </div>
+
+                    <div class="jnct-location-layout">
+                        <div class="jnct-map-card card-3d">
+                            <div class="sat-controls-bar">
+                                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                                    <button type="button" id="jnctMapModeBtn" class="btn btn-primary btn-sm">Map
+                                        View</button>
+                                    <button type="button" id="jnctSatModeBtn" class="btn btn-ghost btn-sm">Satellite
+                                        View</button>
+                                    <span id="jnctZoomLabel" class="pill pill-sky">Zoom Level 17</span>
+                                </div>
+                                <span class="pill">Drag Map to Explore &bull; Pin Marked at JNCT Campus</span>
+                            </div>
+
+                            <div class="jnct-map-wrap">
+                                <div class="sat-floating-controls" role="toolbar"
+                                    aria-label="JNCT Location Map Zoom Controls">
+                                    <button type="button" id="jnctZoomInBtn" class="sat-ctrl-btn" title="Zoom In"
+                                        aria-label="Zoom In">+</button>
+                                    <button type="button" id="jnctZoomOutBtn" class="sat-ctrl-btn" title="Zoom Out"
+                                        aria-label="Zoom Out">&minus;</button>
+                                    <button type="button" id="jnctResetBtn" class="sat-ctrl-btn"
+                                        title="Reset to JNCT Campus" aria-label="Reset View">&#8634;</button>
+                                </div>
+                                <iframe id="jnctMapIframe" class="jnct-map-iframe"
+                                    title="JNCT College, Bhopal Interactive Location Map" loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                            </div>
+                        </div>
+
+                        <aside class="card-3d" style="padding:20px; display:flex; flex-direction:column; gap:14px;">
+                            <div>
+                                <span class="pill pill-cyan">Verified Campus Address</span>
+                                <h3 style="margin-top:8px;">JNCT College, Bhopal</h3>
+                                <p
+                                    style="font-size:0.86rem; color:var(--text-secondary); margin-top:6px; line-height:1.55;">
+                                    New Chouksey Nagar, Lambakheda,<br>
+                                    Berasia Road, Bhopal,<br>
+                                    Madhya Pradesh &ndash; 462038, India
+                                </p>
+                            </div>
+
+                            <div class="alert alert-info" style="font-size:0.82rem; line-height:1.5;">
+                                <strong>Institutional Profile:</strong> JNCT College is part of the LNCT Group; approved
+                                by
+                                AICTE and affiliated with Rajiv Gandhi Proudyogiki Vishwavidyalaya (RGPV), Bhopal.
+                            </div>
+
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <a class="btn btn-primary"
+                                    href="https://www.google.com/maps/dir/?api=1&destination=23.3194362,77.4131328"
+                                    target="_blank" rel="noopener noreferrer">
+                                    Get Directions in Google Maps &#8599;
+                                </a>
+                                <a class="btn btn-secondary btn-sm"
+                                    href="https://www.google.com/maps/search/?api=1&query=23.3194362,77.4131328"
+                                    target="_blank" rel="noopener noreferrer">
+                                    Open Pin in Full Google Maps &#8599;
+                                </a>
+                                <a class="btn btn-ghost btn-sm" href="https://www.jnctbhopal.ac.in" target="_blank"
+                                    rel="noopener noreferrer">
+                                    Official College Website (jnctbhopal.ac.in) &#8599;
+                                </a>
+                            </div>
+
+                            <div
+                                style="padding-top:10px; border-top:1px solid var(--border-soft); font-size:0.78rem; color:var(--text-muted); line-height:1.5;">
+                                Looking for internal classrooms, laboratories, seminar rooms, or floor layouts? Switch
+                                to the <strong>Satellite Campus Map</strong> tab anytime.
+                            </div>
+                        </aside>
+                    </div>
+                </section>
+
+                <!-- 2C. JNCT CANTEEN & FOOD COURT -->
+                <section id="section-canteen" class="view-section animate-in" hidden>
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <span class="pill pill-cyan">South Campus Food Plaza &bull; 30% Advance Pre-Order</span>
+                            <h2 style="margin-top:4px;">JNCT CANTEEN &amp; FOOD COURT</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Browse snacks and food items with
+                                live availability status (<strong>Available</strong>, <strong>Sold Out</strong>,
+                                <strong>Not Available</strong>), full ingredients &amp; nutrition details, food photos,
+                                and instant pre-ordering by paying <strong>30% upfront</strong>.
+                            </p>
+                        </div>
+                        <button type="button" id="viewDailyMealScheduleBtn" class="btn btn-secondary btn-sm"
+                            aria-expanded="false" aria-controls="canteenMealSchedulePanel">View Daily Meal
+                            Schedule</button>
+                    </div>
+
+                    <div id="canteenInfoBanner" class="card-3d" style="padding:18px; margin-bottom:14px;"></div>
+
+                    <div id="canteenMealSchedulePanel" class="card-3d" style="padding:18px; margin-bottom:14px;" hidden></div>
+
+                    <div id="canteenStatusCounts" class="filter-pills" style="margin-bottom:12px;"></div>
+
+                    <div class="toolbar">
+                        <input type="search" id="canteenSearchInput"
+                            placeholder="Search snacks, samosa, poha, thali, coffee, ingredients...">
+                        <select id="canteenCatSelect">
+                            <option value="All">All Snack &amp; Food Types</option>
+                            <option value="Snacks">Snacks</option>
+                            <option value="Breakfast">Breakfast</option>
+                            <option value="Lunch">Lunch</option>
+                            <option value="Dinner">Dinner</option>
+                            <option value="Beverages">Beverages</option>
+                        </select>
+                        <select id="canteenStatusSelect">
+                            <option value="All">All Availability Statuses</option>
+                            <option value="Available">Available Only</option>
+                            <option value="Sold Out">Sold Out</option>
+                            <option value="Not Available">Not Available</option>
+                        </select>
+                        <select id="canteenDaySelect">
+                            <option value="All">All Days</option>
+                            <option value="Daily">Daily Menu</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                            <option value="Saturday">Saturday</option>
+                        </select>
+                    </div>
+
+                    <div id="canteenMenuGrid" class="grid-3"></div>
+
+                    <div id="canteenOrdersCard" class="card-3d" style="padding:20px; margin-top:18px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3>My Food Pre-Orders (30% Advance Paid)</h3>
+                                <p style="font-size:0.8rem; color:var(--text-muted);">Saved to your account. Show your
+                                    Pre-Order ID at the JNCT Canteen pickup counter and pay the remaining 70% balance.
+                                </p>
+                            </div>
+                            <span class="pill pill-emerald">30% Deposit Active</span>
+                        </div>
+                        <div id="canteenMyOrdersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+
+                    <!-- Admin Canteen Management -->
+                    <div id="canteenAdminPanel" class="card-3d" style="padding:20px; margin-top:18px;" hidden>
+                        <h3 style="margin-bottom:10px;">Canteen &amp; Menu Administration (Database Driven)</h3>
+                        <form id="canteenInfoForm" class="grid-4" style="margin-bottom:14px; align-items:end;">
+                            <div>
+                                <label for="canOpenInput" style="font-size:0.76rem; font-weight:700;">Opening
+                                    Time</label>
+                                <input type="text" id="canOpenInput" placeholder="e.g. 08:00 AM"
+                                    style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            </div>
+                            <div>
+                                <label for="canCloseInput" style="font-size:0.76rem; font-weight:700;">Closing
+                                    Time</label>
+                                <input type="text" id="canCloseInput" placeholder="e.g. 06:30 PM"
+                                    style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            </div>
+                            <div>
+                                <label for="canContactInput" style="font-size:0.76rem; font-weight:700;">Contact
+                                    Info</label>
+                                <input type="text" id="canContactInput" placeholder="Canteen office / ext"
+                                    style="width:100%; padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            </div>
+                            <button type="submit" class="btn btn-primary">Save Canteen Info</button>
+                        </form>
+
+                        <h4 style="margin-bottom:8px;">Add / Edit Snack or Food Item</h4>
+                        <form id="canteenAddItemForm" class="grid-3">
+                            <input type="hidden" id="canItemEditId">
+                            <select id="canNewCat"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="Snacks">Snacks</option>
+                                <option value="Breakfast">Breakfast</option>
+                                <option value="Lunch">Lunch</option>
+                                <option value="Dinner">Dinner</option>
+                                <option value="Beverages">Beverages</option>
+                            </select>
+                            <select id="canNewStatus"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="Available">Status: Available</option>
+                                <option value="Sold Out">Status: Sold Out</option>
+                                <option value="Not Available">Status: Not Available</option>
+                            </select>
+                            <select id="canNewDay"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="Daily">Daily</option>
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                            </select>
+                            <input type="text" id="canNewName" placeholder="Food / Snack Name" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="number" id="canNewPrice" min="1" step="0.5"
+                                placeholder="Price in Rs. (e.g. 40)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="canNewServing" placeholder="Serving Size (e.g. 2 Pcs / 1 Bowl)"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="canNewPrep" placeholder="Prep Time (e.g. 8-10 mins)"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="canNewIngredients" placeholder="Ingredients list"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="canNewImage" placeholder="Image path (e.g. /images/food/samosa.jpg)"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="canNewDesc" placeholder="Detailed food description"
+                                style="grid-column:span 2; padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem;">
+                                <input type="checkbox" id="canNewSpecial" style="width:auto;"> Mark as Featured Dish
+                            </label>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button type="submit" id="canItemSubmitBtn" class="btn btn-primary">Add Food
+                                    Item</button>
+                                <button type="button" id="canItemCancelBtn" class="btn btn-ghost" hidden>Cancel
+                                    Edit</button>
+                            </div>
+                        </form>
+
+                        <h4 style="margin:18px 0 8px;">Incoming Student Pre-Orders Queue</h4>
+                        <div id="canteenStaffOrdersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                </section>
+
+                <!-- 2D. WEEKLY CAMPUS TIMETABLE (MONDAY - SATURDAY) -->
+                <section id="section-timetable" class="view-section animate-in" hidden>
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <span class="pill pill-sky">Faculty-Managed Schedule &bull; Mon&ndash;Sat</span>
+                            <h2 style="margin-top:4px;">WEEKLY CAMPUS TIMETABLE</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Select your
+                                <strong>Course</strong>, <strong>Branch</strong>, and <strong>Section</strong> below to
+                                view the weekly timetable uploaded by your department faculty.</p>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-sm" data-jump="canteen">View JNCT Canteen
+                            Menu &rarr;</button>
+                    </div>
+
+                    <div class="card-3d" style="padding:18px; margin-bottom:14px;">
+                        <h3 style="margin-bottom:10px;">Search Timetable by Course, Branch &amp; Section</h3>
+                        <form id="ttSearchForm" class="grid-4" style="align-items:end;">
+                            <div>
+                                <label for="ttSearchCourse" style="font-size:0.78rem; font-weight:700;">Course</label>
+                                <select id="ttSearchCourse" required
+                                    style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                    <option value="">Select Course...</option>
+                                    <option value="B.Tech">B.Tech</option>
+                                    <option value="M.Tech">M.Tech</option>
+                                    <option value="Diploma">Diploma</option>
+                                    <option value="MCA">MCA</option>
+                                    <option value="BCA">BCA</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ttSearchBranch" style="font-size:0.78rem; font-weight:700;">Branch</label>
+                                <select id="ttSearchBranch" required
+                                    style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                    <option value="">Select Branch...</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="IT">IT</option>
+                                    <option value="AIML">AIML</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Civil">Civil</option>
+                                    <option value="Electrical">Electrical</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ttSearchSection" style="font-size:0.78rem; font-weight:700;">Section</label>
+                                <select id="ttSearchSection" required
+                                    style="width:100%; padding:9px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                    <option value="">Select Section...</option>
+                                    <option value="A">Section A</option>
+                                    <option value="B">Section B</option>
+                                    <option value="C">Section C</option>
+                                    <option value="D">Section D</option>
+                                </select>
+                            </div>
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" id="ttSearchBtn" class="btn btn-primary" style="flex:1;">Search
+                                    Timetable</button>
+                                <button type="button" id="ttClearSearchBtn" class="btn btn-ghost">Reset</button>
+                            </div>
+                        </form>
+                        <div id="ttActiveClassBanner"
+                            style="margin-top:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;"></div>
+                    </div>
+
+                    <div id="ttDayTabs" class="filter-pills" style="margin-bottom:14px;"></div>
+
+                    <div id="ttScheduleContainer"></div>
+
+                    <div id="timetableAdminPanel" class="card-3d" style="padding:20px; margin-top:16px;" hidden>
+                        <h3 style="margin-bottom:6px;">Faculty &amp; Admin: Upload Weekly Timetable by Course, Branch
+                            &amp; Section</h3>
+                        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">Add class lectures,
+                            labs, and break timings separately for each Course, Branch, and Section.</p>
+                        <form id="ttAddForm" class="grid-3">
+                            <input type="hidden" id="ttEditId">
+                            <select id="ttNewCourse" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="B.Tech">Course: B.Tech</option>
+                                <option value="M.Tech">Course: M.Tech</option>
+                                <option value="Diploma">Course: Diploma</option>
+                                <option value="MCA">Course: MCA</option>
+                                <option value="BCA">Course: BCA</option>
+                            </select>
+                            <select id="ttNewBranch" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="CSE">Branch: CSE</option>
+                                <option value="IT">Branch: IT</option>
+                                <option value="AIML">Branch: AIML</option>
+                                <option value="ECE">Branch: ECE</option>
+                                <option value="Mechanical">Branch: Mechanical</option>
+                                <option value="Civil">Branch: Civil</option>
+                                <option value="Electrical">Branch: Electrical</option>
+                            </select>
+                            <select id="ttNewSection" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="A">Section A</option>
+                                <option value="B">Section B</option>
+                                <option value="C">Section C</option>
+                                <option value="D">Section D</option>
+                            </select>
+                            <select id="ttNewDay"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="Monday">Monday</option>
+                                <option value="Tuesday">Tuesday</option>
+                                <option value="Wednesday">Wednesday</option>
+                                <option value="Thursday">Thursday</option>
+                                <option value="Friday">Friday</option>
+                                <option value="Saturday">Saturday</option>
+                            </select>
+                            <select id="ttNewCat"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                <option value="Academic">Academic Lecture / Lab</option>
+                                <option value="Breakfast">Breakfast Break</option>
+                                <option value="Lunch">Lunch Break</option>
+                                <option value="Evening">Evening Activity / Library</option>
+                                <option value="Dinner">Dinner Schedule</option>
+                            </select>
+                            <input type="text" id="ttNewTitle" placeholder="Lecture / Lab Title (e.g., CS-402 Lecture)"
+                                required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="ttNewStart" placeholder="Start Time (e.g. 09:30 AM)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="ttNewEnd" placeholder="End Time (e.g. 10:30 AM)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="ttNewSubject" placeholder="Subject Name"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="ttNewFaculty" placeholder="Faculty Name"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="ttNewRoom" placeholder="Classroom / Lab No. (e.g., A-101)"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button type="submit" id="ttSubmitBtn" class="btn btn-primary">Add Timetable
+                                    Slot</button>
+                                <button type="button" id="ttCancelBtn" class="btn btn-ghost" hidden>Cancel Edit</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 3. SMART LIBRARY -->
+                <section id="section-library" class="view-section animate-in" hidden>
+                    <h2>Smart Library Catalogue &amp; Physical Shelf Locator</h2>
+                    <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:12px;">Search 35+ books
+                        across Python, Java, C, C++, DSA, AI/ML, Networks, OS, DBMS, Cybersecurity, Web Dev, Maths,
+                        Physics, Chemistry, ECE/EE/ME/CE, Aptitude &amp; Competitive Exams.</p>
+
+                    <div class="toolbar">
+                        <input type="search" id="libSearchInput" placeholder="Search title, author, ISBN, Book ID...">
+                        <input type="text" id="libAuthorInput" placeholder="Filter by author..."
+                            style="max-width:200px;">
+                        <select id="libSubjectSelect">
+                            <option value="All">All Subjects</option>
+                        </select>
+                        <select id="libBranchSelect">
+                            <option value="All">All Branches</option>
+                        </select>
+                        <select id="libShelfSelect">
+                            <option value="All">All Shelf Locations</option>
+                        </select>
+                        <select id="libAvailSelect">
+                            <option value="All">All Availability</option>
+                        </select>
+                    </div>
+
+                    <div id="libraryBooksGrid" class="grid-2"></div>
+
+                    <div class="card-3d" style="padding:20px; margin-top:20px;">
+                        <h3 style="margin-bottom:10px;">Your Book Requests, Borrowing History &amp; Due-Date Reminders
+                        </h3>
+                        <div id="myLoansList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+
+                    <div id="librarianPanel" class="card-3d" style="padding:20px; margin-top:20px;" hidden>
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                            <h3>Librarian Management Tools</h3>
+                            <a href="/api/admin/export/library" class="btn btn-secondary btn-sm">Export Catalog CSV</a>
+                        </div>
+                        <div id="allLoansQueue"
+                            style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+                        <h4 style="margin-bottom:8px;">Add or Update Book in Catalogue</h4>
+                        <form id="addBookForm" class="grid-4">
+                            <input type="hidden" id="bkEditId">
+                            <input type="text" id="bkCode" placeholder="Book ID (e.g. LIB-CS-199)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkTitle" placeholder="Title" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkAuthor" placeholder="Author" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkSubject" placeholder="Subject" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkBranch" placeholder="Branch (CSE/ECE/All)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkBlock" value="Central Library" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkFloor" placeholder="Floor (e.g. Floor 2)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkShelf" placeholder="Shelf (e.g. S-16)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="bkRack" placeholder="Rack (e.g. R-02)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="number" id="bkCopies" value="3" min="1" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button type="submit" id="bkSubmitBtn" class="btn btn-primary">Add Book</button>
+                                <button type="button" id="bkCancelBtn" class="btn btn-ghost" hidden>Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 4A. LIVE OVERWORLD & INDIA NEWS (A-Z GEMINI REAL-TIME FEED) -->
+                <section id="section-news" class="view-section animate-in" hidden>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+                        <div>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px;">
+                                <span class="pill pill-emerald">Manual Refresh Feed</span>
+                                <span class="pill pill-cyan">Powered by Gemini AI + Live Wires</span>
+                            </div>
+                            <h2 style="margin:0;">Overworld &amp; India Live News Hub (A–Z)</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem; margin-top:4px;">
+                                Real-time coverage of what is happening across India and throughout the Overworld: Governance, Economy, Tech &amp; AI, Science &amp; Space, Education, Health, Climate, Sports, and Culture.
+                            </p>
+                        </div>
+                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            <button type="button" id="newsSyncNowBtn" class="btn btn-primary">&#8635; Refresh Latest News</button>
+                        </div>
+                    </div>
+
+                    <div class="news-scope-switch-bar">
+                        <div class="news-scope-tabs" role="tablist" aria-label="News Scope">
+                            <button type="button" id="newsScopeWorldBtn" class="news-scope-btn active" role="tab">&#127757; Overworld News (Global A–Z)</button>
+                            <button type="button" id="newsScopeIndiaBtn" class="news-scope-btn" role="tab">&#127470;&#127475; Only India News (National A–Z)</button>
+                        </div>
+                        <span id="newsLiveStatusText" class="news-live-ticker">Connecting to live news stream...</span>
+                    </div>
+
+                    <!-- Dedicated Live Topic/Question News Finder & Website Launcher Window -->
+                    <div id="newsTopicSearchWindow" class="card-3d news-search-window" style="padding:18px; margin-bottom:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <span class="pill pill-cyan">Web News Finder &amp; Direct Website Launcher</span>
+                                <h3 style="margin:4px 0 2px 0;">Search Any News Question or Topic Live</h3>
+                                <p style="font-size:0.82rem; color:var(--text-secondary); margin:0;">Ask any question or search any event across the web (e.g., <em>"Who won the game of the year?"</em>) to get Gemini's live summary and open the official news websites covering it.</p>
+                            </div>
+                        </div>
+                        <form id="newsWebSearchForm" class="news-web-search-form">
+                            <input type="search" id="newsWebSearchInput" placeholder='Ask or search any news live (e.g. "Who won the game of the year?", "ISRO Gaganyaan")...' required>
+                            <button type="submit" id="newsWebSearchBtn" class="btn btn-primary">Search &amp; Find Websites</button>
+                        </form>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px;">
+                            <div id="newsSearchExamples" class="news-example-chips">
+                                <button type="button" class="filter-pill news-example-chip" data-q="Who won the game of the year?">Who won the game of the year?</button>
+                                <button type="button" class="filter-pill news-example-chip" data-q="Latest ISRO space mission news">ISRO Space Mission</button>
+                                <button type="button" class="filter-pill news-example-chip" data-q="India cricket latest match result">India Cricket Match</button>
+                                <button type="button" class="filter-pill news-example-chip" data-q="Top Artificial Intelligence news today">AI Breakthroughs</button>
+                            </div>
+                            <label class="news-auto-toggle" title="Automatically opens the #1 live news website in a new tab after searching">
+                                <input type="checkbox" id="newsAutoOpenTopCheck">
+                                <span>Auto-open top website</span>
+                            </label>
+                        </div>
+                        <div id="newsWebSearchResults" class="news-web-results" hidden></div>
+                    </div>
+
+                    <div id="newsBriefingCard" class="card-3d" style="padding:18px; margin-bottom:14px;"></div>
+
+                    <div class="toolbar" style="margin-bottom:12px;">
+                        <input type="search" id="newsSearchInput" placeholder="Search breaking news A–Z (AI, RBI, ISRO, exams, geopolitics, cricket, climate)...">
+                    </div>
+
+                    <div id="newsCategoryBar" class="news-category-bar" style="margin-bottom:14px;"></div>
+
+                    <div id="newsArticlesGrid" class="news-articles-grid"></div>
+                </section>
+
+                <!-- 4. LIVE NOTICEBOARD (RGPV, JNCT & LNCT GROUP ONLY) -->
+                <section id="section-notices" class="view-section animate-in" hidden>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                        <div>
+                            <span class="pill pill-emerald">Auto-Synced Live with Gemini AI</span>
+                            <h2 style="margin-top:4px;">Digital Noticeboard (RGPV, JNCT &amp; LNCT Group)</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Real-time circulars and announcements fetched automatically from RGPV, JNCT Bhopal, and LNCT Group official websites and organized with Gemini AI.</p>
+                        </div>
+                        <button type="button" id="syncNoticesNowBtn" class="btn btn-primary btn-sm">Sync Live Notices (RGPV &bull; JNCT &bull; LNCT)</button>
+                    </div>
+
+                    <div class="card-3d" style="padding:14px 16px; margin-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                            <div id="noticeLiveSyncMeta" style="display:flex; gap:8px; flex-wrap:wrap;"></div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="https://www.rgpv.ac.in/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">RGPV Portal &#8599;</a>
+                                <a href="https://www.jnctbhopal.ac.in/news-events/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">JNCT Portal &#8599;</a>
+                                <a href="https://lnct.ac.in/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">LNCT Group Portal &#8599;</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="toolbar">
+                        <input type="search" id="noticeSearchInput"
+                            placeholder="Search RGPV, JNCT, LNCT, exam forms, results, placements...">
+                        <select id="noticeInstSelect">
+                            <option value="All">All Institutions</option>
+                        </select>
+                        <select id="noticeSemSelect">
+                            <option value="All">All Semesters</option>
+                        </select>
+                        <input type="date" id="noticeDateFrom" title="Published on or after">
+                        <button type="button" id="noticeBookmarkToggle" class="filter-pill">Saved Notices</button>
+                    </div>
+                    <div id="noticeCategoryPills" class="filter-pills" style="margin-bottom:14px;"></div>
+
+                    <div id="noticesGrid" class="grid-2"></div>
+
+                    <div id="noticePublishPanel" class="card-3d" style="padding:20px; margin-top:20px;" hidden>
+                        <h3 style="margin-bottom:10px;">Publish or Update Verified Announcement (Faculty &amp; Admin)
+                        </h3>
+                        <form id="publishNoticeForm" class="form-stack">
+                            <input type="hidden" id="notEditId">
+                            <div class="grid-4">
+                                <input type="text" id="notTitle" placeholder="Notice Title" required>
+                                <select id="notInst">
+                                    <option value="RGPV">RGPV</option>
+                                    <option value="JNCT">JNCT</option>
+                                    <option value="LNCT Group">LNCT Group</option>
+                                </select>
+                                <select id="notCategory">
+                                    <option value="Examination Forms">Examination Forms</option>
+                                    <option value="Examination Schedules">Examination Schedules</option>
+                                    <option value="Enrollment">Enrollment</option>
+                                    <option value="Results">Results</option>
+                                    <option value="Academic Calendar">Academic Calendar</option>
+                                    <option value="Placement Drives">Placement Drives</option>
+                                    <option value="Scholarships">Scholarships</option>
+                                    <option value="Workshops">Workshops</option>
+                                    <option value="Holidays">Holidays</option>
+                                </select>
+                                <input type="text" id="notSem" value="All" placeholder="Semester (All / Sem 3-4)">
+                            </div>
+                            <div class="grid-2">
+                                <input type="text" id="notSource" placeholder="Source Label (e.g. Official Exam Cell)"
+                                    required>
+                                <input type="url" id="notUrl"
+                                    placeholder="Verified Source URL (Optional, e.g. https://www.rgpv.ac.in)">
+                            </div>
+                            <textarea id="notBody"
+                                placeholder="Full notice details, deadlines, eligibility, and student actions..."
+                                required style="min-height:90px;"></textarea>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="submit" id="notSubmitBtn" class="btn btn-primary">Publish &amp;
+                                    Notify Students</button>
+                                <button type="button" id="notCancelBtn" class="btn btn-ghost" hidden>Cancel
+                                    Edit</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 4B. DEDICATED RGPV PYQS ARCHIVE -->
+                <section id="section-pyqs" class="view-section animate-in" hidden>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                        <div>
+                            <span class="pill pill-cyan">RGPV Exam Prep &bull; Questions &amp; Answers + Gemini Analysis</span>
+                            <h2 style="margin-top:4px;">RGPV Previous Year Question Papers (PYQs &amp; Solutions)</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Analyze RGPV past-year questions across all branches and semesters with Gemini AI, inspect complete Q&amp;A sets, or enter any Subject Code, Branch &amp; Semester below and click Send to fetch its PYQ paper.</p>
+                        </div>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="syncPyqsGeminiBtn" class="btn btn-primary btn-sm">Update PYQs via Gemini AI</button>
+                            <a href="https://www.rgpv.ac.in/Uni/frm_ViewScheme.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">RGPV Scheme &amp; Syllabus &#8599;</a>
+                            <a href="https://www.rgpv.ac.in/Uni/frm_ViewTT.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">RGPV Time Table &#8599;</a>
+                            <a href="https://www.rgpv.ac.in/AboutRGTU/Examination.aspx" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">RGPV Exam Portal &#8599;</a>
+                        </div>
+                    </div>
+
+                    <!-- Request / Send Form for Any Subject Code + Branch + Semester -->
+                    <div id="rgpvPyqRequestCard" class="card-3d" style="padding:20px; margin-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3>Request Subject PYQ Paper &amp; Answers (All Branches &amp; Semesters)</h3>
+                                <p style="font-size:0.82rem; color:var(--text-secondary);">Enter a Subject Code or Subject Name, select Branch &amp; Semester, and click <strong>Send</strong> to analyze RGPV PYQ questions &amp; complete model answers.</p>
+                            </div>
+                            <span class="pill pill-emerald">Gemini AI PYQ Analyzer</span>
+                        </div>
+                        <form id="rgpvPyqAnalyzerForm" class="form-stack">
+                            <div class="grid-4">
+                                <div>
+                                    <label for="pyqReqBranch">Branch</label>
+                                    <select id="pyqReqBranch" required>
+                                        <option value="CSE">CSE</option>
+                                        <option value="IT">IT</option>
+                                        <option value="AIML">AIML</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="Electrical">Electrical</option>
+                                        <option value="Mechanical">Mechanical</option>
+                                        <option value="Civil">Civil</option>
+                                        <option value="All First Year">All First Year</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="pyqReqSem">Semester</label>
+                                    <select id="pyqReqSem" required>
+                                        <option value="Semester 1">Semester 1</option>
+                                        <option value="Semester 2">Semester 2</option>
+                                        <option value="Semester 3">Semester 3</option>
+                                        <option value="Semester 4" selected>Semester 4</option>
+                                        <option value="Semester 5">Semester 5</option>
+                                        <option value="Semester 6">Semester 6</option>
+                                        <option value="Semester 7">Semester 7</option>
+                                        <option value="Semester 8">Semester 8</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="pyqReqCode">Subject Code</label>
+                                    <input type="text" id="pyqReqCode" placeholder="e.g. CS-501, CS-402, EC-502">
+                                </div>
+                                <div>
+                                    <label for="pyqReqName">Subject Name (Optional)</label>
+                                    <input type="text" id="pyqReqName" placeholder="e.g. Theory of Computation">
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                                <button type="submit" id="rgpvPyqSendBtn" class="btn btn-primary">Send &amp; Get PYQ Questions + Answers</button>
+                                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.8rem; color:var(--text-secondary);">
+                                    <input type="checkbox" id="pyqReqFreshChk"> Force fresh Gemini AI analysis
+                                </label>
+                            </div>
+                        </form>
+                        <div id="rgpvPyqAnalyzedResult" style="margin-top:16px;" hidden></div>
+                    </div>
+
+                    <div class="toolbar">
+                        <input type="search" id="pyqSearchInput" placeholder="Search subject code (CS-303, BT-202, CS-501), branch, or question...">
+                        <select id="pyqBranchSelect">
+                            <option value="All">All RGPV Branches</option>
+                        </select>
+                        <select id="pyqSemSelect">
+                            <option value="All">All Semesters</option>
+                        </select>
+                    </div>
+                    <div id="rgpvPyqsGrid" class="grid-2"></div>
+
+                    <div id="addRgpvPyqPanel" class="card-3d" style="padding:20px; margin-top:20px;" hidden>
+                        <h3 style="margin-bottom:10px;">Add / Upload RGPV PYQ Subject Paper (Faculty &amp; Admin)</h3>
+                        <form id="addRgpvPyqForm" class="form-stack">
+                            <div class="grid-4">
+                                <select id="pyqAddBranch">
+                                    <option value="CSE">CSE</option>
+                                    <option value="IT">IT</option>
+                                    <option value="AIML">AIML</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="Electrical">Electrical</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Civil">Civil</option>
+                                    <option value="All First Year">All First Year</option>
+                                </select>
+                                <select id="pyqAddSem">
+                                    <option value="Semester 1">Semester 1</option>
+                                    <option value="Semester 2">Semester 2</option>
+                                    <option value="Semester 3">Semester 3</option>
+                                    <option value="Semester 4">Semester 4</option>
+                                    <option value="Semester 5">Semester 5</option>
+                                    <option value="Semester 6">Semester 6</option>
+                                    <option value="Semester 7">Semester 7</option>
+                                    <option value="Semester 8">Semester 8</option>
+                                </select>
+                                <input type="text" id="pyqAddCode" placeholder="Subject Code (e.g. CS-501)" required>
+                                <input type="text" id="pyqAddName" placeholder="Subject Name" required>
+                            </div>
+                            <div class="grid-2">
+                                <input type="text" id="pyqAddSessions" value="Dec 2025, Jun 2025, Dec 2024, Jun 2024" placeholder="Exam Sessions" required>
+                                <input type="url" id="pyqAddUrl" value="https://www.rgpv.ac.in/Uni/frm_ViewScheme.aspx" placeholder="Official RGPV Paper / Scheme URL">
+                            </div>
+                            <textarea id="pyqAddQuestions" placeholder="Enter PYQ questions (one per line)" required style="min-height:86px;"></textarea>
+                            <button type="submit" class="btn btn-primary btn-sm">Add RGPV PYQ Paper</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 5. STUDENT COMMUNITY & FAQS -->
+                <section id="section-community" class="view-section animate-in" hidden>
+                    <h2>Student Community, Q&amp;A &amp; Project Showcase</h2>
+                    <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:12px;">Explore CSE Help,
+                        Engineering Mathematics, Programming, RGPV Updates, Campus Life, Placements, and Project
+                        Collaboration.</p>
+
+                    <div class="card-3d" style="padding:18px; margin-bottom:16px;">
+                        <h4 style="margin-bottom:10px;">Ask a Question, Share Notes, or Showcase a Project</h4>
+                        <form id="createPostForm" class="form-stack">
+                            <div class="grid-4">
+                                <input type="text" id="postTitle" placeholder="Question or Post Title" required
+                                    style="grid-column:span 2;">
+                                <select id="postScope">
+                                    <option value="CSE Help">CSE Help</option>
+                                    <option value="Engineering Mathematics">Engineering Mathematics</option>
+                                    <option value="Programming">Programming</option>
+                                    <option value="RGPV Updates">RGPV Updates</option>
+                                    <option value="Campus Life">Campus Life</option>
+                                    <option value="Placements">Placements</option>
+                                    <option value="Project Collaboration">Project Collaboration</option>
+                                </select>
+                                <select id="postType">
+                                    <option value="Question">Question</option>
+                                    <option value="Discussion">Discussion</option>
+                                    <option value="Resource">Resource</option>
+                                    <option value="Project Showcase">Project Showcase</option>
+                                </select>
+                            </div>
+                            <div class="grid-4">
+                                <input type="text" id="postBranch" value="CSE" placeholder="Branch (CSE, ECE, All)">
+                                <input type="text" id="postSemester" value="Semester 4" placeholder="Semester">
+                                <input type="text" id="postSubject" value="General" placeholder="Subject">
+                                <input type="text" id="postTags" placeholder="Tags (comma-separated)">
+                            </div>
+                            <textarea id="postBody"
+                                placeholder="Describe your academic doubt, RGPV/enrollment query, or project idea..."
+                                required style="min-height:80px;"></textarea>
+                            <button type="submit" class="btn btn-primary" style="align-self:flex-start;">Publish to
+                                Community</button>
+                        </form>
+                    </div>
+
+                    <div class="toolbar">
+                        <input type="search" id="communitySearchInput"
+                            placeholder="Search RGPV forms, math doubts, DSA, placements, hostel...">
+                        <select id="communityScopeSelect">
+                            <option value="All">All Categories</option>
+                            <option value="CSE Help">CSE Help</option>
+                            <option value="Engineering Mathematics">Engineering Mathematics</option>
+                            <option value="Programming">Programming</option>
+                            <option value="RGPV Updates">RGPV Updates</option>
+                            <option value="Campus Life">Campus Life</option>
+                            <option value="Placements">Placements</option>
+                            <option value="Project Collaboration">Project Collaboration</option>
+                        </select>
+                        <button type="button" id="communityBookmarkToggle" class="filter-pill">Saved Posts</button>
+                    </div>
+
+                    <div id="communityPostsList" style="display:flex; flex-direction:column; gap:14px;"></div>
+                </section>
+
+                <!-- 6. LIVE BRANCH-WISE MCQ QUIZ ARENA -->
+                <section id="section-quizzes" class="view-section animate-in" hidden>
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                        <div>
+                            <h2>Engineering Skill Arena, Credits &amp; Leaderboards</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Compete fairly across 26
+                                engineering subjects and 13 challenge formats, earn verified credits, climb ranks, and
+                                track subject mastery.</p>
+                        </div>
+                        <button type="button" id="refreshArenaBtn" class="btn btn-secondary btn-sm">Refresh Stats
+                            &amp; Ranks</button>
+                    </div>
+
+                    <!-- Student Credits & Rank Banner -->
+                    <div id="arenaGamificationBanner" class="rank-banner">
+                        <div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <span id="arenaRankPill" class="pill pill-sky">Beginner</span>
+                                <span id="arenaKnowledgePill" class="pill pill-cyan">🧠 Knowledge Index: 0/100</span>
+                                <span id="arenaStreakPill" class="pill pill-emerald">0-Day Streak</span>
+                                <span class="pill">Server-Verified Ledger</span>
+                            </div>
+                            <div style="display:flex; align-items:baseline; gap:10px; margin-top:10px;">
+                                <span id="arenaCreditCounter" class="credit-counter">0</span>
+                                <span style="font-weight:700; color:var(--text-secondary);">Lifetime Student
+                                    Credits</span>
+                            </div>
+                            <div id="arenaNextRankText"
+                                style="font-size:0.83rem; color:var(--text-secondary); margin-top:4px;">Loading rank
+                                progression...</div>
+                            <div class="rank-progress-track">
+                                <div id="arenaRankProgressFill" class="rank-progress-fill" style="width:0%;"></div>
+                            </div>
+                            <div id="arenaKnowledgeNote"
+                                style="font-size:0.79rem; color:var(--text-secondary); margin-top:6px;">Higher credits and stronger verified accuracy unlock higher performance tracks and Knowledge Ranks.</div>
+                        </div>
+                        <div class="grid-2" style="gap:10px;">
+                            <div class="card-3d" style="padding:12px;">
+                                <div style="font-size:0.73rem; color:var(--text-muted); font-weight:700;">POINTS
+                                </div>
+                                <strong id="arenaWeeklyCredits"
+                                    style="font-size:1.25rem; color:var(--sky-600);">0 Pts</strong>
+                            </div>
+                            <div class="card-3d" style="padding:12px;">
+                                <div style="font-size:0.73rem; color:var(--text-muted); font-weight:700;">MATCHES WON /
+                                    PLAYED</div>
+                                <strong id="arenaWinLoss" style="font-size:1.25rem;">0 / 0</strong>
+                            </div>
+                            <div class="card-3d" style="padding:12px; display:flex; flex-direction:column; justify-content:space-between; gap:6px;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                                    <span style="font-size:0.73rem; color:var(--text-muted); font-weight:700;">AVG ACCURACY</span>
+                                    <button type="button" id="resetAvgAccuracyBtn" class="btn btn-ghost btn-sm" style="padding:2px 8px; font-size:0.71rem; line-height:1.3;" title="Reset average accuracy counter back to 0%">Reset</button>
+                                </div>
+                                <strong id="arenaAvgAccuracy" style="font-size:1.25rem; color:#059669;">0%</strong>
+                            </div>
+                            <div class="card-3d" style="padding:12px;">
+                                <div style="font-size:0.73rem; color:var(--text-muted); font-weight:700;">BADGES EARNED
+                                </div>
+                                <strong id="arenaBadgesCount" style="font-size:1.25rem;">0 / 18</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Credit Performance Roadmap & Credit-Unlocked Skill Tracks -->
+                    <div id="arenaPerformanceTracksSection" class="card-3d" style="padding:20px; margin-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                            <div>
+                                <span class="pill pill-sky">More Credits = Stronger Performance</span>
+                                <h3 style="margin-top:4px;">Credit Performance Track &amp; Knowledge Rank Roadmap</h3>
+                                <p style="color:var(--text-secondary); font-size:0.84rem;">Reaching each credit milestone unlocks specialized academic performance tracks. Official Ranks combine your Credit Track with your verified Knowledge Index.</p>
+                            </div>
+                            <span id="arenaCurrentTrackBadge" class="pill pill-emerald">Stage 1: Orientation Track</span>
+                        </div>
+                        <div id="arenaCreditTrackStepper" class="credit-track-stepper"></div>
+                        <h4 style="margin:14px 0 8px 0;">Credit-Unlocked Engineering Skill Tracks</h4>
+                        <div id="arenaSkillTracksGrid" class="skill-tracks-grid"></div>
+                    </div>
+
+                    <!-- Interactive Knowledgeable Skill Games Hub (6 Distinct Game Formats) -->
+                    <div id="skillGamesHubSection" class="card-3d" style="padding:20px; margin-bottom:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                            <div>
+                                <span class="pill pill-cyan">6 Interactive Game Formats</span>
+                                <h3 style="margin-top:4px;">Knowledgeable Engineering Games Arcade</h3>
+                                <p style="color:var(--text-secondary); font-size:0.84rem;">Sharpen engineering intuition beyond MCQs with Formula Matchmaking, Tech Unscramble, Big-O Estimation, Digital Logic Circuits, Quantitative Matrices, and Code Bug Hunting.</p>
+                            </div>
+                            <span id="skillGamesCapPill" class="pill pill-emerald">Daily Game Rewards: 0 / 5 Claimed Today</span>
+                        </div>
+
+                        <div id="skillGamesCatalogGrid" class="skill-games-grid"></div>
+
+                        <div id="skillGamePlayStage" class="card-3d" style="padding:20px; margin-top:16px; border:2px solid var(--sky-400);" hidden></div>
+
+                        <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--border-soft);">
+                            <h4 style="margin-bottom:8px;">Recent Skill Game Sessions</h4>
+                            <div id="skillGamesRecentList" style="display:flex; flex-direction:column; gap:6px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-bottom:16px;">
+                        <div class="card-3d" style="padding:20px;">
+                            <h3 style="margin-bottom:10px;">Create Challenge or Practice Match</h3>
+                            <form id="createChallengeForm" class="form-stack">
+                                <div class="grid-2">
+                                    <div>
+                                        <label for="quizBranchCat">Engineering Subject / Track</label>
+                                        <select id="quizBranchCat"></select>
+                                    </div>
+                                    <div>
+                                        <label for="quizMode">Challenge Mode</label>
+                                        <select id="quizMode"></select>
+                                    </div>
+                                </div>
+                                <div class="grid-4">
+                                    <div>
+                                        <label for="quizDifficulty">Difficulty</label>
+                                        <select id="quizDifficulty">
+                                            <option value="Easy">Easy (+5 cr)</option>
+                                            <option value="Medium" selected>Medium (+10 cr)</option>
+                                            <option value="Hard">Hard (+15 cr)</option>
+                                            <option value="Expert">Expert (+25 cr)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="quizMarks">Test Marks</label>
+                                        <select id="quizMarks">
+                                            <option value="10">10 Marks (5 Qs)</option>
+                                            <option value="20">20 Marks (10 Qs)</option>
+                                            <option value="30">30 Marks (15 Qs)</option>
+                                            <option value="50">50 Marks (25 Qs)</option>
+                                            <option value="100">100 Marks (25 Qs)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="quizQCount">Questions</label>
+                                        <input type="number" id="quizQCount" value="5" min="3" max="30">
+                                    </div>
+                                    <div>
+                                        <label for="quizDurationMin">Timer (Min)</label>
+                                        <input type="number" id="quizDurationMin" value="3" min="1" max="40">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="quizOpponent">Matchmaking / Opponent</label>
+                                    <select id="quizOpponent">
+                                        <option value="open">Open Challenge (Any Online Peer or Start Solo)</option>
+                                        <option value="random">Random Matchmaking (Online Student)</option>
+                                        <option value="branch_battle">Branch-versus-Branch Competition</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Create &amp; Send Challenge</button>
+                            </form>
+                        </div>
+
+                        <div class="card-3d" style="padding:20px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <h3>Daily Knowledge Sprint &amp; Credit Rules</h3>
+                                <span class="pill pill-emerald">Fair-Play Enforced</span>
+                            </div>
+                            <ul id="fairPlayList"
+                                style="padding-left:18px; font-size:0.82rem; color:var(--text-secondary); margin-bottom:10px;">
+                            </ul>
+                            <div class="alert alert-info" style="font-size:0.79rem; margin-bottom:10px;">
+                                <strong>Grading &amp; Credit Risk-Reward Policy:</strong> Grades <strong>A+</strong> (90%+), <strong>A</strong> (75%+), <strong>B</strong> (60%+), and <strong>C</strong> (50%+) earn credits (+5 Easy, +10 Medium, +15 Hard, +25 Expert, plus winner/accuracy bonuses). <strong>Grade F / Match Losses / Forfeits</strong> deduct stake credits scaled by your current credit balance &amp; win reward (clamped safely at 0).
+                            </div>
+                            <button type="button" id="openDailyQuizBtn" class="btn btn-secondary btn-sm">Play Daily
+                                Knowledge Challenge (+5 cr)</button>
+                            <div id="dailyQuizBox" style="margin-top:12px;" hidden></div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2" style="margin-bottom:16px;">
+                        <div class="card-3d" style="padding:20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                <h3 style="margin:0;">Invitations, Active Matches &amp; Recent Challenges</h3>
+                                <button type="button" id="clearAllChallengesBtn" class="btn btn-danger btn-sm" title="Cancel pending matches and delete all challenge history">Delete All History</button>
+                            </div>
+                            <div id="challengesList" style="display:flex; flex-direction:column; gap:10px;"></div>
+                        </div>
+
+                        <div class="card-3d" style="padding:20px;">
+                            <div
+                                style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                                <h3>Campus Rankings &amp; Leaderboard</h3>
+                                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                                    <div style="display:flex; gap:4px; flex-wrap:wrap;" id="lbScopeTabs">
+                                        <button type="button" class="btn btn-primary btn-sm lb-scope-btn"
+                                            data-scope="global">Global</button>
+                                        <button type="button" class="btn btn-ghost btn-sm lb-scope-btn"
+                                            data-scope="weekly">Weekly</button>
+                                        <button type="button" class="btn btn-ghost btn-sm lb-scope-btn"
+                                            data-scope="monthly">Monthly</button>
+                                        <button type="button" class="btn btn-ghost btn-sm lb-scope-btn"
+                                            data-scope="branch">Branch</button>
+                                        <button type="button" class="btn btn-ghost btn-sm lb-scope-btn"
+                                            data-scope="semester">Semester</button>
+                                    </div>
+                                    <button type="button" id="refreshLeaderboardBtn" class="btn btn-secondary btn-sm" title="Manually refresh leaderboard to see who is at the top">&#8635; Refresh</button>
+                                </div>
+                            </div>
+                            <div class="grid-2" style="gap:8px; margin-bottom:10px;">
+                                <select id="lbDeptFilter"
+                                    style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                    <option value="All">All Departments</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="IT">IT</option>
+                                    <option value="AIML">AIML</option>
+                                    <option value="ECE">ECE</option>
+                                    <option value="Electrical">Electrical</option>
+                                    <option value="Mechanical">Mechanical</option>
+                                    <option value="Civil">Civil</option>
+                                </select>
+                                <select id="lbSemFilter"
+                                    style="padding:7px 10px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                                    <option value="All">All Semesters</option>
+                                    <option value="Semester 1">Semester 1</option>
+                                    <option value="Semester 2">Semester 2</option>
+                                    <option value="Semester 3">Semester 3</option>
+                                    <option value="Semester 4">Semester 4</option>
+                                    <option value="Semester 5">Semester 5</option>
+                                    <option value="Semester 6">Semester 6</option>
+                                    <option value="Semester 7">Semester 7</option>
+                                    <option value="Semester 8">Semester 8</option>
+                                </select>
+                            </div>
+                            <div id="leaderboardList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Points Standings (Saturday Daily-Active Streak Bonus: +5 Pts Every Saturday When Streak Maintained) -->
+                    <div id="weeklyPointsCard" class="card-3d" style="padding:20px; margin-bottom:16px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3>Points Standings (Saturday Daily-Active Streak)</h3>
+                                <p style="font-size:0.82rem; color:var(--text-secondary);">Students earn <strong>+5 Points every Saturday only</strong> when active regularly with a maintained <strong>6+ consecutive day streak</strong>. Missing days breaks your streak and awards <strong>0 Points</strong> on Saturday.</p>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                <span id="weeklyStreakEligibilityPill" class="pill pill-emerald">Streak: 0 / 6 Days</span>
+                                <span id="weeklyOnlyWeekBadge" class="pill pill-sky">Points</span>
+                            </div>
+                        </div>
+                        <div id="weeklyPointsOnlyList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+
+                    <!-- Achievements & Credit Ledger -->
+                    <div class="grid-2" style="margin-bottom:16px;">
+                        <div class="card-3d" style="padding:20px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                                <h3 style="margin:0;">Learning Achievements &amp; Milestones</h3>
+                                <span id="arenaAchSummaryPill" class="pill pill-emerald">0 / 18 Unlocked</span>
+                            </div>
+                            <div id="achFilterBar" class="ach-filter-bar" style="margin-bottom:10px;">
+                                <button type="button" class="filter-pill active" data-ach-cat="all">All</button>
+                                <button type="button" class="filter-pill" data-ach-cat="academic">Subjects</button>
+                                <button type="button" class="filter-pill" data-ach-cat="mastery">Mastery</button>
+                                <button type="button" class="filter-pill" data-ach-cat="games">Skill Games</button>
+                                <button type="button" class="filter-pill" data-ach-cat="competition">Wins</button>
+                                <button type="button" class="filter-pill" data-ach-cat="consistency">Consistency</button>
+                            </div>
+                            <div id="arenaAchievementsGrid" class="achievement-grid" style="max-height:360px; overflow-y:auto;"></div>
+                        </div>
+                        <div class="card-3d" style="padding:20px;">
+                            <h3 style="margin-bottom:10px;">Verified Credit Transaction Ledger</h3>
+                            <div id="arenaLedgerList"
+                                style="display:flex; flex-direction:column; gap:6px; max-height:290px; overflow-y:auto;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Personalized Skill Analytics & Weakness Practice -->
+                    <div class="card-3d" style="padding:20px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+                            <div>
+                                <h3>Personalized Learning &amp; Skill Improvement Dashboard</h3>
+                                <p style="font-size:0.84rem; color:var(--text-secondary);">Subject-wise accuracy, 7-day
+                                    study activity, weak-topic recommendations, and past mistake review.</p>
+                            </div>
+                            <span class="pill pill-cyan">Mastery Analytics</span>
+                        </div>
+                        <div class="grid-2" style="margin-bottom:14px;">
+                            <div>
+                                <h4 style="margin-bottom:8px;">Subject-Wise Performance</h4>
+                                <div id="analyticsSubjectBars"></div>
+                            </div>
+                            <div>
+                                <h4 style="margin-bottom:8px;">7-Day Learning Activity &amp; Focus Areas</h4>
+                                <div id="analyticsWeeklyStrip" class="activity-strip" style="margin-bottom:10px;"></div>
+                                <div id="analyticsFocusSummary" style="display:flex; flex-direction:column; gap:6px;">
+                                </div>
+                            </div>
+                        </div>
+                        <h4 style="margin-bottom:8px;">Recent Mistakes &amp; Targeted Retry</h4>
+                        <div id="analyticsMistakesList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                </section>
+
+                <!-- 7. CLUBS & STUDENT ORGANIZATIONS -->
+                <section id="section-clubs" class="view-section animate-in" hidden>
+                    <h2>Clubs &amp; Student Organizations Directory</h2>
+                    <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:12px;">Explore coding,
+                        AI/ML, robotics, cybersecurity, electronics, entrepreneurship, cultural, music, photography,
+                        literary, design, gaming, sports, and social-service organizations.</p>
+
+                    <div class="toolbar">
+                        <input type="search" id="clubSearchInput" placeholder="Search clubs, leaders, activities...">
+                        <select id="clubCategorySelect">
+                            <option value="All">All Categories</option>
+                        </select>
+                    </div>
+
+                    <div id="clubsGrid" class="grid-2"></div>
+
+                    <div id="clubLeaderPanel" class="card-3d" style="padding:20px; margin-top:20px;" hidden>
+                        <h3 style="margin-bottom:10px;">Club Leader Management Dashboard</h3>
+                        <div id="clubRequestsList"
+                            style="display:flex; flex-direction:column; gap:8px; margin-bottom:16px;"></div>
+                        <h4 style="margin-bottom:8px;">Publish Club Event / Announcement</h4>
+                        <form id="createClubEventForm" class="grid-4">
+                            <select id="ceClubId"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);"></select>
+                            <input type="text" id="ceTitle" placeholder="Event Title" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="date" id="ceDate" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="ceVenue" placeholder="Venue" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="ceDesc" placeholder="Description" required
+                                style="grid-column:span 3; padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <button type="submit" class="btn btn-primary">Publish Event</button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 7B. PLACEMENT & ALUMNI CELL -->
+                <section id="section-placement" class="view-section animate-in" hidden>
+                    <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <div>
+                            <span class="pill pill-cyan">JNCT Training &amp; Placement Wing &bull; Alumni Network</span>
+                            <h2 style="margin-top:4px;">Placement &amp; Alumni Cell</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Explore campus placement drives, recruiter roles, branch-wise records, and verified alumni mentors across leading tech &amp; core engineering firms.</p>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary btn-sm plc-view-btn" data-view="placements">Placement Records</button>
+                            <button type="button" class="btn btn-ghost btn-sm plc-view-btn" data-view="alumni">Alumni Directory &amp; Mentors</button>
+                        </div>
+                    </div>
+
+                    <div id="placementSummaryCards" class="grid-4" style="margin-bottom:16px;"></div>
+
+                    <div class="toolbar">
+                        <input type="search" id="plcSearchInput" placeholder="Search company, student, alumni, role, skills...">
+                        <select id="plcBranchSelect">
+                            <option value="All">All Branches</option>
+                            <option value="CSE">CSE</option>
+                            <option value="IT">IT</option>
+                            <option value="AIML">AIML</option>
+                            <option value="ECE">ECE</option>
+                            <option value="Electrical">Electrical</option>
+                            <option value="Mechanical">Mechanical</option>
+                            <option value="Civil">Civil</option>
+                        </select>
+                        <select id="plcYearSelect">
+                            <option value="All">All Years / Batches</option>
+                        </select>
+                        <select id="plcDriveSelect">
+                            <option value="All">All Drive Types</option>
+                            <option value="On-Campus">On-Campus</option>
+                            <option value="Pool Campus">Pool Campus</option>
+                            <option value="Off-Campus">Off-Campus</option>
+                        </select>
+                        <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem; font-weight:600;">
+                            <input type="checkbox" id="plcMentorOnlyChk"> Mentors Only
+                        </label>
+                    </div>
+
+                    <div id="placementRecordsGrid" class="grid-2"></div>
+                    <div id="alumniMembersGrid" class="grid-2" hidden></div>
+
+                    <div id="placementAdminPanel" class="card-3d" style="padding:20px; margin-top:20px;" hidden>
+                        <h3 style="margin-bottom:12px;">T&amp;P Cell &amp; Alumni Administration (Faculty &amp; Admin)</h3>
+                        <div class="grid-2">
+                            <form id="addPlacementForm" class="form-stack">
+                                <h4>Add Verified Placement Record</h4>
+                                <div class="grid-2">
+                                    <input type="text" id="plcAddStudent" placeholder="Student Full Name" required>
+                                    <input type="text" id="plcAddRoll" placeholder="Enrollment / Roll No.">
+                                </div>
+                                <div class="grid-3">
+                                    <select id="plcAddBranch">
+                                        <option value="CSE">CSE</option>
+                                        <option value="IT">IT</option>
+                                        <option value="AIML">AIML</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="Electrical">Electrical</option>
+                                        <option value="Mechanical">Mechanical</option>
+                                        <option value="Civil">Civil</option>
+                                    </select>
+                                    <input type="text" id="plcAddYear" value="2025-26" placeholder="Academic Year" required>
+                                    <select id="plcAddDrive">
+                                        <option value="On-Campus">On-Campus</option>
+                                        <option value="Pool Campus">Pool Campus</option>
+                                        <option value="Off-Campus">Off-Campus</option>
+                                    </select>
+                                </div>
+                                <div class="grid-3">
+                                    <input type="text" id="plcAddCompany" placeholder="Company Name" required>
+                                    <input type="text" id="plcAddRole" placeholder="Job Role / Title" required>
+                                    <input type="text" id="plcAddPackage" placeholder="Package (e.g. 6.5 LPA)">
+                                </div>
+                                <input type="text" id="plcAddNotes" placeholder="Drive notes / selection highlights">
+                                <button type="submit" class="btn btn-primary btn-sm">Add Placement Record</button>
+                            </form>
+
+                            <form id="addAlumniForm" class="form-stack">
+                                <h4>Register Alumni Member</h4>
+                                <div class="grid-3">
+                                    <input type="text" id="aluAddName" placeholder="Alumni Full Name" required>
+                                    <input type="text" id="aluAddBatch" placeholder="Batch Year (e.g. 2022)" required>
+                                    <select id="aluAddBranch">
+                                        <option value="CSE">CSE</option>
+                                        <option value="IT">IT</option>
+                                        <option value="AIML">AIML</option>
+                                        <option value="ECE">ECE</option>
+                                        <option value="Electrical">Electrical</option>
+                                        <option value="Mechanical">Mechanical</option>
+                                        <option value="Civil">Civil</option>
+                                    </select>
+                                </div>
+                                <div class="grid-3">
+                                    <input type="text" id="aluAddCompany" placeholder="Current Company" required>
+                                    <input type="text" id="aluAddDesig" placeholder="Designation" required>
+                                    <input type="text" id="aluAddCity" placeholder="City">
+                                </div>
+                                <input type="text" id="aluAddExpertise" placeholder="Expertise / Mentorship Skills" required>
+                                <input type="text" id="aluAddBio" placeholder="Brief alumni bio or message for juniors">
+                                <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem;">
+                                    <input type="checkbox" id="aluAddMentor" checked> Available for Student Mentorship
+                                </label>
+                                <button type="submit" class="btn btn-primary btn-sm">Add Alumni Member</button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 8. FACULTY DETAILS -->
+                <section id="section-faculty" class="view-section animate-in" hidden>
+                    <div
+                        style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                        <div>
+                            <span class="pill pill-cyan">JNCT College Teaching &amp; Academic Roster</span>
+                            <h2 style="margin-top:4px;">Faculty Details (160+ Profiles)</h2>
+                            <p style="color:var(--text-secondary); font-size:0.88rem;">Explore every faculty
+                                member&apos;s name, subjects taught, work &amp; lab responsibilities, qualifications,
+                                research areas, office cabin, and consultation hours across all JNCT departments.</p>
+                        </div>
+                        <span id="facultyCountPill" class="pill pill-emerald">Loading faculty...</span>
+                    </div>
+
+                    <div class="toolbar">
+                        <input type="search" id="facultySearchInput"
+                            placeholder="Search faculty name, subject taught, work, department, expertise...">
+                        <select id="facultyDeptSelect">
+                            <option value="All">All Departments</option>
+                        </select>
+                        <select id="facultyBranchSelect">
+                            <option value="All">All Branches</option>
+                        </select>
+                        <select id="facultyDesigSelect">
+                            <option value="All">All Designations</option>
+                        </select>
+                    </div>
+
+                    <div id="facultyGrid" class="grid-2"></div>
+
+                    <div id="facultyAdminPanel" class="card-3d" style="padding:20px; margin-top:20px;" hidden>
+                        <h3 id="facultyFormHeading" style="margin-bottom:10px;">Add / Update Faculty Details (Authorized
+                            Staff)</h3>
+                        <form id="addFacultyForm" class="grid-3">
+                            <input type="hidden" id="facEditId">
+                            <input type="text" id="facName" placeholder="Full Name (e.g. Dr. Rajesh Sharma)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facDesig" placeholder="Designation (e.g. Assistant Professor)"
+                                required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facDept" placeholder="Department" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facBranch" placeholder="Branch (CSE/IT/AIML/ECE/ME/CE/EE)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facSubjects" placeholder="Subjects Taught (comma-separated)" required
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facOffice" placeholder="Cabin / Office Location"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facHours" placeholder="Consultation Hours"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facQual" placeholder="Qualifications (e.g. Ph.D., M.Tech)"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="number" id="facExp" min="0" max="50" placeholder="Experience (Years)"
+                                style="padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facWork"
+                                placeholder="College Work & Responsibilities (labs, mentoring, exams...)"
+                                style="grid-column:span 3; padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <input type="text" id="facBio" placeholder="Brief Faculty Description / Bio"
+                                style="grid-column:span 2; padding:8px; border-radius:8px; border:1px solid var(--border-soft); background:var(--input-bg);">
+                            <div style="display:flex; gap:8px;">
+                                <button type="submit" id="facSaveBtn" class="btn btn-primary" style="flex:1;">Save
+                                    Faculty</button>
+                                <button type="button" id="facCancelEditBtn" class="btn btn-ghost" hidden>Cancel</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- 9. PROFILE, PRIVACY & SAVED QUIZ HISTORY -->
+                <section id="section-profile" class="view-section animate-in" hidden>
+                    <h2>Student Profile, Privacy &amp; Saved Quiz History</h2>
+                    <div class="card-3d" style="padding:22px; margin-top:12px;">
+                        <form id="profileForm" class="form-stack">
+                            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding:14px; border-radius:14px; background:var(--surface-soft); border:1px solid var(--border-soft);">
+                                <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                                    <div id="profAvatarPreview" class="avatar-sm" style="width:68px; height:68px; font-size:1.3rem; border:2px solid var(--sky-500);">--</div>
+                                    <div>
+                                        <strong style="display:block; font-size:0.96rem;">Profile Picture</strong>
+                                        <span style="font-size:0.8rem; color:var(--text-muted);">Upload &amp; crop your photo, then click <strong>Save Profile Changes</strong> below to save it permanently across logout and re-login.</span>
+                                    </div>
+                                </div>
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                    <label for="profAvatarFile" class="btn btn-secondary btn-sm" style="cursor:pointer; margin:0;">Upload New Photo</label>
+                                    <input type="file" id="profAvatarFile" accept="image/png,image/jpeg,image/webp" hidden>
+                                    <button type="button" id="profAvatarRemoveBtn" class="btn btn-ghost btn-sm">Remove Photo</button>
+                                </div>
+                            </div>
+                            <div class="grid-3">
+                                <div>
+                                    <label for="profName">Full Name</label>
+                                    <input type="text" id="profName" required>
+                                </div>
+                                <div>
+                                    <label for="profPhone">Phone</label>
+                                    <input type="tel" id="profPhone">
+                                </div>
+                                <div>
+                                    <label for="profCollege">College Name</label>
+                                    <input type="text" id="profCollege">
+                                </div>
+                            </div>
+                            <div class="grid-4">
+                                <div>
+                                    <label for="profDept">Department</label>
+                                    <input type="text" id="profDept">
+                                </div>
+                                <div>
+                                    <label for="profYear">Academic Year</label>
+                                    <input type="text" id="profYear">
+                                </div>
+                                <div>
+                                    <label for="profSem">Semester</label>
+                                    <input type="text" id="profSem">
+                                </div>
+                                <div>
+                                    <label for="profSection">Section</label>
+                                    <input type="text" id="profSection">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div>
+                                    <label for="profSkills">Skills (comma-separated)</label>
+                                    <input type="text" id="profSkills">
+                                </div>
+                                <div>
+                                    <label for="profCareer">Preferred Career Field</label>
+                                    <input type="text" id="profCareer">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <div>
+                                    <label for="profHobbies">Hobbies</label>
+                                    <input type="text" id="profHobbies">
+                                </div>
+                                <div>
+                                    <label for="profInterests">Areas of Interest</label>
+                                    <input type="text" id="profInterests">
+                                </div>
+                            </div>
+                            <div class="grid-2">
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                    <input type="checkbox" id="profPrivacyPublic" style="width:auto;">
+                                    <span>Show profile in campus directory &amp; leaderboard</span>
+                                </label>
+                                <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+                                    <input type="checkbox" id="profPrivacyChallenge" style="width:auto;">
+                                    <span>Allow online peers to send live quiz challenges</span>
+                                </label>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                                <button type="submit" id="saveProfileBtn" class="btn btn-primary">Save Profile
+                                    Changes</button>
+                                <span id="profileSaveStatusPill" class="pill pill-emerald">Auto-saved to Account</span>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div id="profileMemoryCard" class="card-3d" style="padding:22px; margin-top:18px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <div>
+                                <h3>Saved Account Memory &amp; Workspace Preferences</h3>
+                                <p style="font-size:0.82rem; color:var(--text-muted);">Everything you configure (theme,
+                                    active section, filters, AI chat history, personal notes) is stored per account in
+                                    the database and restored every time you sign in.</p>
+                            </div>
+                            <button type="button" id="resetMemoryPrefsBtn" class="btn btn-ghost btn-sm">Reset Workspace
+                                Layout</button>
+                        </div>
+                        <div id="profileMemorySummary" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+                    </div>
+
+                    <div class="card-3d" style="padding:22px; margin-top:18px;">
+                        <div
+                            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                            <h3>Your Credits, Knowledge Rank &amp; Achievements</h3>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                                <span id="profileRankBadge" class="pill pill-sky">Beginner</span>
+                                <span id="profileKnowledgePill" class="pill pill-cyan">🧠 Knowledge Index: 0/100</span>
+                                <span id="profileAvgAccuracyPill" class="pill pill-emerald">Avg Accuracy: 0%</span>
+                            </div>
+                        </div>
+                        <div id="profileKnowledgeTrackNote" style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:12px;"></div>
+                        <div id="profileAchievementsWrap" class="achievement-grid" style="margin-bottom:14px;"></div>
+                        <div class="history-section-head">
+                            <h3>Your Saved Quiz Match History</h3>
+                            <div class="history-menu-wrap" id="quizHistoryBulkMenuWrap">
+                                <button type="button" id="quizHistoryBulkMenuBtn" class="three-dot-btn" aria-label="Quiz match history options" aria-haspopup="true" aria-expanded="false" title="History Options">&#8942;</button>
+                                <div id="quizHistoryBulkDropdown" class="history-popover" hidden role="menu">
+                                    <button type="button" id="removeAllQuizHistoryBtn" class="history-popover-item danger" role="menuitem">Remove All Quiz History</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="matchHistoryKnowledgeDesc" class="history-knowledge-banner">
+                            <strong>Verified Academic Knowledge Portfolio:</strong> Your saved quiz match history showcases how knowledgeable you are across engineering subjects, challenge accuracy, and verified skill progression. Removing any match entry or clearing your history will also permanently deduct the credits earned from the deleted quiz match(es) from your account balance, weekly points, and rank.
+                        </div>
+                        <div id="profileQuizHistory" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+                </section>
+
+                <!-- 10. ADMIN & STAFF CONSOLE -->
+                <section id="section-admin" class="view-section animate-in" hidden>
+                    <h2>Administration, Moderation &amp; Governance Console</h2>
+                    <p style="color:var(--text-secondary); font-size:0.88rem; margin-bottom:14px;">Role-protected
+                        operations for user management, editable 3D campus blueprints, MCQ bank, moderation, CSV
+                        exports, and audit logs.</p>
+
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+                        <a href="/api/admin/export/rooms" class="btn btn-secondary btn-sm">Export Rooms CSV</a>
+                        <a href="/api/admin/export/library" class="btn btn-secondary btn-sm">Export Library CSV</a>
+                        <a href="/api/admin/export/users" id="expUsersBtn" class="btn btn-secondary btn-sm">Export Users
+                            CSV</a>
+                        <a href="/api/admin/export/audit" id="expAuditBtn" class="btn btn-secondary btn-sm">Export Audit
+                            Logs CSV</a>
+                    </div>
+
+                    <div id="adminMcqModGrid" class="grid-2">
+                        <div class="card-3d" style="padding:18px;">
+                            <h3 style="margin-bottom:10px;">Add Verified MCQ Question</h3>
+                            <form id="addMcqForm" class="form-stack">
+                                <div class="grid-2">
+                                    <input type="text" id="mcqCat" value="CSE" placeholder="Category (CSE, IT, ECE...)"
+                                        required>
+                                    <select id="mcqDiff">
+                                        <option value="Easy">Easy</option>
+                                        <option value="Medium">Medium</option>
+                                        <option value="Hard">Hard</option>
+                                    </select>
+                                </div>
+                                <input type="text" id="mcqQ" placeholder="Question text" required>
+                                <div class="grid-2">
+                                    <input type="text" id="mcqOpt0" placeholder="Option A" required>
+                                    <input type="text" id="mcqOpt1" placeholder="Option B" required>
+                                    <input type="text" id="mcqOpt2" placeholder="Option C" required>
+                                    <input type="text" id="mcqOpt3" placeholder="Option D" required>
+                                </div>
+                                <div class="grid-2">
+                                    <select id="mcqCorrect">
+                                        <option value="0">Correct: Option A</option>
+                                        <option value="1">Correct: Option B</option>
+                                        <option value="2">Correct: Option C</option>
+                                        <option value="3">Correct: Option D</option>
+                                    </select>
+                                    <input type="text" id="mcqExp" placeholder="Short explanation">
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm">Save MCQ</button>
+                            </form>
+                        </div>
+
+                        <div class="card-3d" style="padding:18px;">
+                            <h3 style="margin-bottom:10px;">Flagged Community Moderation Queue</h3>
+                            <div id="flaggedPostsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                        </div>
+                    </div>
+
+                    <div id="adminUsersCard" class="card-3d" style="padding:18px; margin-top:16px;">
+                        <h3 style="margin-bottom:10px;">User Accounts &amp; Role Permissions</h3>
+                        <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px;"></div>
+                    </div>
+
+                    <div id="adminAuditCard" class="card-3d" style="padding:18px; margin-top:16px;">
+                        <h3 style="margin-bottom:10px;">System Audit Trail</h3>
+                        <div id="auditLogsList"
+                            style="display:flex; flex-direction:column; gap:6px; font-size:0.82rem;"></div>
+                    </div>
+                </section>
+                <footer
+                    style="margin-top:24px; padding:14px 4px 6px; border-top:1px solid var(--border-soft); text-align:center; font-size:0.8rem; color:var(--text-muted);">
+                    <strong>JNCT College</strong> &bull; CampusFlow AI &mdash; Your Campus. One Smart Platform. &bull;
+                    Bhopal, Madhya Pradesh
+                </footer>
+            </main>
+        </div>
+    </div>
+
+    <!-- Large Near-Full-Screen Room Details Modal (Full-Screen Sheet on Mobile) -->
+    <div id="roomDetailModal" class="room-modal-backdrop" hidden role="dialog" aria-modal="true"
+        aria-labelledby="rmModalName">
+        <div class="room-modal-sheet">
+            <header class="room-modal-header">
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <button type="button" id="closeRoomModalBackBtn" class="btn btn-secondary btn-sm">&larr; Back to
+                        Building</button>
+                    <span id="rmModalCodePill" class="pill pill-sky">ROOM</span>
+                    <span id="rmModalTypePill" class="pill pill-cyan">Type</span>
+                </div>
+                <button type="button" id="closeRoomModalXBtn" class="btn btn-ghost btn-sm"
+                    aria-label="Close room details">&times;</button>
+            </header>
+
+            <div class="room-modal-body">
+                <div>
+                    <h2 id="rmModalName" style="font-size:clamp(1.35rem, 2.4vw, 1.9rem);">Room Name</h2>
+                    <p id="rmModalSubtitle" style="color:var(--text-secondary); margin-top:4px;"></p>
+                </div>
+
+                <div id="rmModalMetaCards" class="grid-4"></div>
+
+                <div class="grid-2">
+                    <div class="card-3d" style="padding:18px;">
+                        <h3 style="margin-bottom:8px;">Timetable &amp; Schedule Information</h3>
+                        <div id="rmModalTimetableBox" class="form-stack"></div>
+                    </div>
+                    <div class="card-3d" style="padding:18px;">
+                        <h3 style="margin-bottom:8px;">Real-Time Occupancy &amp; Source</h3>
+                        <div id="rmModalOccupancyBox" class="form-stack"></div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="card-3d" style="padding:18px;">
+                        <h3 style="margin-bottom:8px;">Equipment</h3>
+                        <div id="rmModalEquipment" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                    </div>
+                    <div class="card-3d" style="padding:18px;">
+                        <h3 style="margin-bottom:8px;">Available Facilities</h3>
+                        <div id="rmModalFacilities" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notice Detail & Gemini Summary Modal -->
+    <div id="noticeModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="modalNotCat" class="pill pill-sky">Notice</span>
+                <button type="button" id="closeNoticeModal" class="btn btn-ghost btn-sm">&times;</button>
+            </div>
+            <h2 id="modalNotTitle">Title</h2>
+            <p id="modalNotMeta" style="font-size:0.84rem; color:var(--text-muted);"></p>
+            <p id="modalNotBody" style="line-height:1.65;"></p>
+            <div id="modalNotSourceWrap" hidden></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="summarizeNoticeBtn" class="btn btn-primary">Summarize with Gemini AI</button>
+                <button type="button" id="askAiNoticeBtn" class="btn btn-secondary">Ask AI Assistant</button>
+            </div>
+            <div id="modalSumErr" class="alert alert-error" hidden></div>
+            <div id="modalSumBox" class="alert alert-info" hidden></div>
+        </div>
+    </div>
+
+    <!-- Faculty Individual Profile Modal -->
+    <div id="facultyModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="facModalBadge" class="pill pill-sky">Faculty Profile</span>
+                <button type="button" id="closeFacultyModal" class="btn btn-ghost btn-sm">&times;</button>
+            </div>
+            <h2 id="facModalName">Faculty</h2>
+            <p id="facModalSub" style="color:var(--text-secondary);"></p>
+            <div id="facModalDetails" class="form-stack"></div>
+        </div>
+    </div>
+
+    <!-- Live Quiz Match Modal (with Red X Forfeit Trigger & Immediate Feedback) -->
+    <div id="quizMatchModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <span id="quizMatchBadge" class="pill pill-cyan">Live Match</span>
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <strong id="quizTimerDisplay" style="color:var(--danger); font-size:1.05rem;">--:--</strong>
+                    <button type="button" id="quizForfeitOpenBtn" class="quiz-close-red" title="Close / Forfeit Match"
+                        aria-label="Close or forfeit match">&times;</button>
+                </div>
+            </div>
+            <h2 id="quizMatchTitle">MCQ Challenge</h2>
+            <div id="quizMatchProgress" style="font-size:0.85rem; color:var(--text-secondary);"></div>
+            <div id="quizQuestionsContainer" style="display:flex; flex-direction:column; gap:14px;"></div>
+            <button type="button" id="submitQuizMatchBtn" class="btn btn-primary">Finish &amp; View Complete
+                Results</button>
+        </div>
+    </div>
+
+    <!-- Forfeit Confirmation Modal -->
+    <div id="quizForfeitConfirmModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" style="z-index:92;">
+        <div class="modal-card" style="max-width:440px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="pill pill-rose">Confirm Action</span>
+                <button type="button" id="dismissForfeitModalBtn" class="btn btn-ghost btn-sm"
+                    aria-label="Close confirmation">&times;</button>
+            </div>
+            <h3>Are you sure you want to forfeit this match?</h3>
+            <p style="font-size:0.88rem; color:var(--text-secondary);">
+                Forfeiting will immediately end your current attempt, record the match result as forfeited, and notify
+                your opponent.
+            </p>
+            <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+                <button type="button" id="continueMatchBtn" class="btn btn-secondary">Continue Match</button>
+                <button type="button" id="confirmForfeitBtn" class="btn btn-danger">Forfeit Match</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Match History Warning Modal -->
+    <div id="deleteHistoryModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="delHistTitle" style="z-index:95;">
+        <div class="modal-card delete-history-modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                <span class="pill pill-rose">&#9888; Permanent Action &bull; Credit Deduction Warning</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="closeDeleteHistoryModal" aria-label="Close warning">&times;</button>
+            </div>
+            <h2 id="delHistTitle" style="margin:0; font-size:1.22rem;">Warning: Remove Quiz Match History?</h2>
+            <div id="delHistTargetSummary" class="history-target-pill"></div>
+            <div class="history-warning-box">
+                <p id="delHistWarningDesc" style="margin:0; line-height:1.58;">
+                    Your saved quiz match history demonstrates how knowledgeable you are across subjects and verifies your academic track record. If you delete this match history, the credits earned from it will also be deducted from your balance.
+                </p>
+            </div>
+            <div id="delHistCreditImpact" class="history-credit-impact"></div>
+            <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; margin-top:4px; padding-top:8px; border-top:1px solid var(--border-soft);">
+                <button type="button" id="cancelDeleteHistoryBtn" class="btn btn-secondary">Keep History</button>
+                <button type="button" id="confirmDeleteHistoryBtn" class="btn btn-danger">Delete &amp; Deduct Credits</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Quiz Results Modal -->
+    <div id="quizResultsModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="resOutcomePill" class="pill pill-emerald">Completed</span>
+                <button type="button" id="closeResultsModalBtn" class="btn btn-ghost btn-sm">&times;</button>
+            </div>
+            <h2 id="resScoreHeadline" style="color:var(--sky-600);">You scored 0 out of 0 marks</h2>
+            <div id="resCreditsBanner" class="alert alert-success" hidden></div>
+            <div id="resMetaGrid" class="grid-3"></div>
+            <div id="resAttemptsBox" class="alert alert-info"></div>
+            <h3>Question-by-Question Review</h3>
+            <div id="resReviewList" style="display:flex; flex-direction:column; gap:10px;"></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="resPlayAgainBtn" class="btn btn-primary btn-sm">Play Again</button>
+                <button type="button" id="resChallengeSameBtn" class="btn btn-secondary btn-sm">Challenge Same
+                    Opponent</button>
+                <button type="button" id="resReturnArenaBtn" class="btn btn-ghost btn-sm">Return to Quiz Arena</button>
+                <button type="button" id="resViewHistoryBtn" class="btn btn-ghost btn-sm">View Match History</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canteen Food Details Modal -->
+    <div id="canteenFoodModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span id="cfModalCategoryPill" class="pill pill-sky">Food Item</span>
+                <button type="button" id="closeCanteenFoodModal" class="btn btn-ghost btn-sm">&times;</button>
+            </div>
+            <div id="cfModalImageWrap" class="food-modal-hero"></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <h2 id="cfModalTitle">Food Name</h2>
+                <span id="cfModalStatusPill" class="pill pill-emerald">Available</span>
+            </div>
+            <p id="cfModalDesc" style="color:var(--text-secondary); font-size:0.9rem; line-height:1.55;"></p>
+            <div id="cfModalSpecs" class="grid-3"></div>
+            <div id="cfModalIngredients" class="alert alert-info" style="font-size:0.84rem;"></div>
+            <div id="cfModalPriceSplit" class="preorder-summary-box"></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="cfModalOrderBtn" class="btn btn-primary">Pre-Order (Pay 30% Now)</button>
+                <button type="button" id="cfModalCloseBtn" class="btn btn-ghost">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Canteen 30% Pre-Order Checkout Modal -->
+    <div id="canteenPreorderModal" class="modal-backdrop" hidden role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="pill pill-emerald">Pre-Order &bull; 30% Advance Payment</span>
+                <button type="button" id="closePreorderModal" class="btn btn-ghost btn-sm">&times;</button>
+            </div>
+            <h2 id="poItemTitle">Pre-Order Food Item</h2>
+            <form id="canteenPreorderForm" class="form-stack">
+                <input type="hidden" id="poItemId">
+                <div class="grid-2">
+                    <div>
+                        <label for="poQuantity">Quantity</label>
+                        <input type="number" id="poQuantity" min="1" max="10" value="1" required>
+                    </div>
+                    <div>
+                        <label for="poPickupSlot">Pickup Time Slot</label>
+                        <select id="poPickupSlot">
+                            <option value="Immediate (15 mins)">Immediate (15 mins)</option>
+                            <option value="Morning Break (10:30 AM)">Morning Break (10:30 AM)</option>
+                            <option value="Lunch Break (01:00 PM)">Lunch Break (01:00 PM)</option>
+                            <option value="Evening Snack (04:30 PM)">Evening Snack (04:30 PM)</option>
+                            <option value="Dinner Service (08:00 PM)">Dinner Service (08:00 PM)</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="poPaymentMethod">30% Advance Payment Method</label>
+                    <select id="poPaymentMethod">
+                        <option value="UPI (Campus Pay)">UPI (PhonePe / GPay / Paytm / BHIM)</option>
+                        <option value="Debit / Credit Card">Debit / Credit Card</option>
+                        <option value="JNCT Student Wallet">JNCT Student Wallet</option>
+                        <option value="NetBanking">NetBanking</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="poNotes">Cooking / Counter Note (Optional)</label>
+                    <input type="text" id="poNotes" maxlength="200"
+                        placeholder="e.g., Less spicy, extra green chutney, pack parcel...">
+                </div>
+                <div id="poBreakdownBox" class="preorder-summary-box"></div>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button type="submit" id="poSubmitBtn" class="btn btn-primary">Pay 30% Advance &amp; Confirm
+                        Order</button>
+                    <button type="button" id="poCancelBtn" class="btn btn-ghost">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Profile Picture Crop Modal -->
+    <div id="avatarCropModal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-label="Crop Profile Picture">
+        <div class="modal-card" style="max-width:430px;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="pill pill-sky">Adjust &amp; Crop Photo</span>
+                <button type="button" id="closeAvatarCropModal" class="btn btn-ghost btn-sm" aria-label="Close crop dialog">&times;</button>
+            </div>
+            <h3>Crop Your Profile Picture</h3>
+            <p style="font-size:0.82rem; color:var(--text-secondary);">Drag the photo to position it inside the circle and use the zoom slider, then click <strong>Save Cropped Photo</strong>.</p>
+
+            <div class="crop-stage-wrap">
+                <canvas id="avatarCropCanvas" width="280" height="280"></canvas>
+                <div class="crop-circle-guide" aria-hidden="true"></div>
+            </div>
+
+            <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+                    <label for="avatarCropZoom" style="font-size:0.8rem; font-weight:700;">Zoom</label>
+                    <span id="avatarCropZoomVal" class="pill" style="font-size:0.74rem;">1.00x</span>
+                </div>
+                <input type="range" id="avatarCropZoom" min="1" max="3" step="0.02" value="1">
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" id="rotateAvatarCropBtn" class="btn btn-secondary btn-sm">Rotate 90&deg;</button>
+                    <button type="button" id="resetAvatarCropBtn" class="btn btn-ghost btn-sm">Reset Position</button>
+                </div>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                <button type="button" id="saveCroppedAvatarBtn" class="btn btn-primary">Save Cropped Photo</button>
+                <button type="button" id="cancelAvatarCropBtn" class="btn btn-ghost">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Gemini AI Campus Assistant (CLOSED ON PAGE OPEN) -->
+    <button id="chatToggle" class="chat-toggle" aria-label="Open Gemini AI Assistant"
+        title="Open CampusFlow AI Assistant">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7L5.4 9.6l4.7-1.9z" />
+        </svg>
+    </button>
+
+    <section id="chatWindow" class="chat-window" hidden aria-label="CampusFlow AI Assistant">
+        <header class="chat-header">
+            <div>
+                <strong style="display:block; font-size:0.96rem;">CampusFlow AI Assistant</strong>
+                <span style="font-size:0.74rem; opacity:0.92;">Gemini &bull; Branch &amp; Campus Grounded</span>
+            </div>
+            <div style="display:flex; gap:6px;">
+                <button type="button" id="clearChatBtn" class="btn btn-sm chat-header-btn">Clear</button>
+                <button type="button" id="closeChat" class="btn btn-sm chat-header-btn" aria-label="Close Gemini Assistant">&times;</button>
+            </div>
+        </header>
+
+        <div class="chat-suggestions">
+            <button type="button" class="chat-chip"
+                data-prompt="Which classrooms or labs are currently Available or Scheduled?">Room availability</button>
+            <button type="button" class="chat-chip"
+                data-prompt="Recommend library books for my department and give their exact rack and shelf.">Books for
+                my branch</button>
+            <button type="button" class="chat-chip"
+                data-prompt="Summarize the RGPV and JNCT notices currently listed.">Summarize notices</button>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+            <div class="message bot-message">
+                <div class="ai-structured-reply">
+                    <div class="ai-section">
+                        <div class="ai-section-title">CampusFlow AI Assistant Ready</div>
+                        <p class="ai-para">Ask me about room availability, branch textbooks in Smart Library,
+                            RGPV/JNCT/LNCT notices, clubs, faculty, or engineering concepts.</p>
+                        <ul class="ai-bullet-list">
+                            <li>All campus facts are strictly grounded in verified database records.</li>
+                            <li>Responses are separated by section without raw formatting symbols.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="voiceStatusBar" class="chat-voice-status" hidden aria-live="polite">
+            <span class="voice-dot"></span>
+            <span id="voiceStatusText">Listening... Speak into your microphone</span>
+        </div>
+
+        <form id="chatForm" class="chat-input-area">
+            <input type="text" id="prompt" placeholder="Ask or tap mic to speak..."
+                autocomplete="off" maxlength="2000" required>
+            <button type="button" id="chatMicBtn" class="chat-mic-btn" aria-label="Voice input (speak to type)"
+                title="Click to speak into Gemini Assistant">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                    <line x1="12" y1="19" x2="12" y2="23" />
+                    <line x1="8" y1="23" x2="16" y2="23" />
+                </svg>
+            </button>
+            <button type="submit" id="send" class="chat-send-btn" aria-label="Send message">Send</button>
+        </form>
+    </section>
+
+    <script type="module" src="/js/dashboard.js"></script>
+</body>
+
+</html>
