@@ -6,6 +6,43 @@ const ai = new GoogleGenAI({
     apiKey: ENV.GEMINI_API_KEY
 });
 
+const MODEL_FALLBACK_ORDER = [...new Set([
+    ENV.GEMINI_MODEL,
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite"
+].filter(Boolean))];
+
+function isRetryableModelError(err) {
+    const msg = String(err?.message || err || "");
+    const status = Number(err?.status || err?.code || 0);
+    return (
+        status === 429 ||
+        status === 500 ||
+        status === 503 ||
+        status === 404 ||
+        /503|429|UNAVAILABLE|RESOURCE_EXHAUSTED|high demand|overloaded|NOT_FOUND/i.test(msg)
+    );
+}
+
+async function generateWithModelFallback(requestConfig) {
+    let lastError = null;
+    for (const model of MODEL_FALLBACK_ORDER) {
+        try {
+            return await ai.models.generateContent({
+                ...requestConfig,
+                model
+            });
+        } catch (err) {
+            lastError = err;
+            if (!isRetryableModelError(err)) {
+                throw err;
+            }
+            console.warn(`[Gemini] Model ${model} unavailable (${err?.message || err}); trying fallback.`);
+        }
+    }
+    throw lastError || new Error("All Gemini models are currently unavailable.");
+}
+
 function buildCampusKnowledgeContext(user) {
     const db = getDb();
 
@@ -158,8 +195,7 @@ export async function generateAssistantReply({ prompt, history = [], user, stude
         }
     ];
 
-    const response = await ai.models.generateContent({
-        model: ENV.GEMINI_MODEL,
+    const response = await generateWithModelFallback({
         contents,
         config: {
             systemInstruction: buildCampusKnowledgeContext(activeUser),
@@ -241,8 +277,7 @@ Notice Body:
 ${notice.body}
 `.trim();
 
-    const response = await ai.models.generateContent({
-        model: ENV.GEMINI_MODEL,
+    const response = await generateWithModelFallback({
         contents: promptText,
         config: {
             systemInstruction,
