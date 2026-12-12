@@ -142,13 +142,6 @@ router.post("/login", authLimiter, async (req, res, next) => {
         }
 
         if (!user.emailVerified && user.authProvider === "email") {
-            if (!ENV.EMAIL_PROVIDER_CONFIGURED && ENV.IS_PRODUCTION) {
-                return res.status(503).json({
-                    success: false,
-                    error: "Email verification service is not configured on this server."
-                });
-            }
-
             const { code } = issueVerificationCode({
                 userId: user.id,
                 target: user.email,
@@ -168,7 +161,7 @@ router.post("/login", authLimiter, async (req, res, next) => {
                 requiresEmailVerification: true,
                 email: user.email,
                 emailProviderConfigured: ENV.EMAIL_PROVIDER_CONFIGURED,
-                localVerificationPreview: !ENV.EMAIL_PROVIDER_CONFIGURED && !ENV.IS_PRODUCTION ? code : undefined,
+                localVerificationPreview: !ENV.EMAIL_PROVIDER_CONFIGURED ? code : undefined,
                 error: "Please verify your email address before signing in."
             });
         }
@@ -190,13 +183,6 @@ router.post("/login", authLimiter, async (req, res, next) => {
 
 router.post("/register/email", authLimiter, async (req, res, next) => {
     try {
-        if (!ENV.EMAIL_PROVIDER_CONFIGURED && ENV.IS_PRODUCTION) {
-            return res.status(503).json({
-                success: false,
-                error: "Email verification provider (RESEND_API_KEY) is not configured for production registration."
-            });
-        }
-
         const body = req.body || {};
         const fullName = typeof body.fullName === "string" ? body.fullName.trim() : "";
         const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -258,10 +244,10 @@ router.post("/register/email", authLimiter, async (req, res, next) => {
             requiresEmailVerification: true,
             email: user.email,
             emailProviderConfigured: ENV.EMAIL_PROVIDER_CONFIGURED,
-            localVerificationPreview: !ENV.EMAIL_PROVIDER_CONFIGURED && !ENV.IS_PRODUCTION ? code : undefined,
+            localVerificationPreview: !ENV.EMAIL_PROVIDER_CONFIGURED ? code : undefined,
             message: ENV.EMAIL_PROVIDER_CONFIGURED
                 ? "Account created! Check your email for the 6-digit verification code or verification link."
-                : "Account created! No external email provider is configured in local mode; use the verification code shown below to activate your account."
+                : "Account created! Enter the verification code shown below to activate your account."
         });
     } catch (err) {
         return next(err);
@@ -270,13 +256,6 @@ router.post("/register/email", authLimiter, async (req, res, next) => {
 
 router.post("/resend-verification", authLimiter, async (req, res, next) => {
     try {
-        if (!ENV.EMAIL_PROVIDER_CONFIGURED && ENV.IS_PRODUCTION) {
-            return res.status(503).json({
-                success: false,
-                error: "Email provider is not configured on this server."
-            });
-        }
-
         const cleanEmail = typeof req.body?.email === "string" ? req.body.email.trim().toLowerCase() : "";
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
             return res.status(400).json({ success: false, error: "Valid email address is required." });
@@ -307,10 +286,10 @@ router.post("/resend-verification", authLimiter, async (req, res, next) => {
         return res.json({
             success: true,
             emailProviderConfigured: ENV.EMAIL_PROVIDER_CONFIGURED,
-            localVerificationPreview: !ENV.EMAIL_PROVIDER_CONFIGURED && !ENV.IS_PRODUCTION ? code : undefined,
+            localVerificationPreview: !ENV.EMAIL_PROVIDER_CONFIGURED ? code : undefined,
             message: ENV.EMAIL_PROVIDER_CONFIGURED
                 ? "A new verification code was sent to your email."
-                : "A fresh verification code was generated for local verification."
+                : "A fresh verification code was generated."
         });
     } catch (err) {
         return next(err);
