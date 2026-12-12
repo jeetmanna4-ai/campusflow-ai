@@ -20,6 +20,16 @@ export function getDb() {
     return db;
 }
 
+export function resetDbConnection() {
+    if (!dbInstance) return;
+    try {
+        dbInstance.close();
+    } catch {
+        // Ignore close errors during blob refresh
+    }
+    dbInstance = null;
+}
+
 function ensureColumn(db, table, column, definition) {
     const cols = db.prepare(`PRAGMA table_info(${table})`).all();
     if (!cols.some((c) => c.name === column)) {

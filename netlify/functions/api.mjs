@@ -4,14 +4,14 @@ import path from "node:path";
 import { getStore } from "@netlify/blobs";
 import { ENV } from "../../src/config/env.js";
 import { createApp } from "../../src/app.js";
-import { getDb } from "../../src/db/database.js";
+import { getDb, resetDbConnection } from "../../src/db/database.js";
 
 const BLOB_STORE_NAME = "campusflow-sqlite";
 const BLOB_DB_KEY = "campusflow.db";
 
 let runtimePromise = null;
-let syncQueue = Promise.resolve();
-let initialBlobPersisted = false;
+let requestMutex = Promise.resolve();
+let syncedBlobEtag = null;
 
 function getBlobStoreSafe() {
     try {
@@ -21,24 +21,39 @@ function getBlobStoreSafe() {
     }
 }
 
-async function hydrateDbFromBlob() {
-    if (!ENV.IS_SERVERLESS) return;
-    if (fs.existsSync(ENV.DB_PATH) && fs.statSync(ENV.DB_PATH).size > 0) {
-        return;
+function removeWalSidecars(dbPath) {
+    for (const suffix of ["-wal", "-shm"]) {
+        try {
+            fs.rmSync(`${dbPath}${suffix}`, { force: true });
+        } catch {
+            // Ignore missing or locked sidecar cleanup
+        }
     }
+}
 
+async function syncDbFromBlobIfUpdated() {
+    if (!ENV.IS_SERVERLESS) return;
     const store = getBlobStoreSafe();
     if (!store) return;
 
     try {
-        const existing = await store.get(BLOB_DB_KEY, { type: "arrayBuffer" });
-        if (existing && existing.byteLength > 0) {
-            fs.mkdirSync(path.dirname(ENV.DB_PATH), { recursive: true });
-            fs.writeFileSync(ENV.DB_PATH, Buffer.from(existing));
-            initialBlobPersisted = true;
+        const meta = await store.getMetadata(BLOB_DB_KEY);
+        const hasLocalDb = fs.existsSync(ENV.DB_PATH) && fs.statSync(ENV.DB_PATH).size > 0;
+        if (!meta?.etag) return;
+        if (hasLocalDb && syncedBlobEtag && meta.etag === syncedBlobEtag) {
+            return;
         }
+
+        const entry = await store.getWithMetadata(BLOB_DB_KEY, { type: "arrayBuffer" });
+        if (!entry || !entry.data || entry.data.byteLength === 0) return;
+
+        resetDbConnection();
+        removeWalSidecars(ENV.DB_PATH);
+        fs.mkdirSync(path.dirname(ENV.DB_PATH), { recursive: true });
+        fs.writeFileSync(ENV.DB_PATH, Buffer.from(entry.data));
+        syncedBlobEtag = entry.etag || meta.etag;
     } catch (err) {
-        console.warn("[Netlify Blobs] Initial DB hydration skipped:", err?.message || err);
+        console.warn("[Netlify Blobs] DB sync-in skipped:", err?.message || err);
     }
 }
 
@@ -49,33 +64,29 @@ async function persistDbToBlob(force = false) {
 
     const walPath = `${ENV.DB_PATH}-wal`;
     const hasWalData = fs.existsSync(walPath) && fs.statSync(walPath).size > 0;
-    if (!force && !hasWalData && initialBlobPersisted) {
+    if (!force && !hasWalData && syncedBlobEtag) {
         return;
     }
 
-    syncQueue = syncQueue
-        .catch(() => {})
-        .then(async () => {
-            try {
-                const db = getDb();
-                db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
-                if (!fs.existsSync(ENV.DB_PATH)) return;
-                const payload = fs.readFileSync(ENV.DB_PATH);
-                if (payload.byteLength === 0) return;
-                await store.set(BLOB_DB_KEY, payload);
-                initialBlobPersisted = true;
-            } catch (err) {
-                console.warn("[Netlify Blobs] DB sync failed:", err?.message || err);
-            }
-        });
-
-    await syncQueue;
+    try {
+        const db = getDb();
+        db.exec("PRAGMA wal_checkpoint(TRUNCATE);");
+        if (!fs.existsSync(ENV.DB_PATH)) return;
+        const payload = fs.readFileSync(ENV.DB_PATH);
+        if (payload.byteLength === 0) return;
+        const result = await store.set(BLOB_DB_KEY, payload);
+        if (result?.etag) {
+            syncedBlobEtag = result.etag;
+        }
+    } catch (err) {
+        console.warn("[Netlify Blobs] DB sync-out failed:", err?.message || err);
+    }
 }
 
 async function ensureRuntime() {
+    await syncDbFromBlobIfUpdated();
     if (!runtimePromise) {
         runtimePromise = (async () => {
-            await hydrateDbFromBlob();
             const app = createApp();
             const server = http.createServer(app);
             await new Promise((resolve, reject) => {
@@ -88,7 +99,7 @@ async function ensureRuntime() {
             server.unref();
             const addr = server.address();
             const port = typeof addr === "object" && addr ? addr.port : 0;
-            if (!initialBlobPersisted) {
+            if (!syncedBlobEtag) {
                 await persistDbToBlob(true);
             }
             return { port };
@@ -119,6 +130,7 @@ function forwardToLoopback(req, port) {
             if (!headers["x-forwarded-proto"]) {
                 headers["x-forwarded-proto"] = url.protocol === "https:" ? "https" : "http";
             }
+            headers.connection = "close";
 
             let bodyBuffer = null;
             if (req.method !== "GET" && req.method !== "HEAD") {
@@ -135,7 +147,8 @@ function forwardToLoopback(req, port) {
                     port,
                     path: `${url.pathname}${url.search}`,
                     method: req.method,
-                    headers
+                    headers,
+                    agent: false
                 },
                 (proxyRes) => {
                     const chunks = [];
@@ -172,12 +185,20 @@ function forwardToLoopback(req, port) {
     });
 }
 
+function runSerialized(fn) {
+    const next = requestMutex.catch(() => {}).then(fn);
+    requestMutex = next.catch(() => {});
+    return next;
+}
+
 export default async (req) => {
-    const { port } = await ensureRuntime();
-    const response = await forwardToLoopback(req, port);
-    const isMutating = req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS";
-    await persistDbToBlob(isMutating);
-    return response;
+    return runSerialized(async () => {
+        const { port } = await ensureRuntime();
+        const response = await forwardToLoopback(req, port);
+        const isMutating = req.method !== "GET" && req.method !== "HEAD" && req.method !== "OPTIONS";
+        await persistDbToBlob(isMutating);
+        return response;
+    });
 };
 
 export const config = {
