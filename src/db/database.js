@@ -768,6 +768,42 @@ function initSchema(db) {
     ensureColumn(db, "quiz_attempts", "credits_awarded", "INTEGER NOT NULL DEFAULT 0");
     ensureColumn(db, "quiz_attempts", "is_winner", "INTEGER NOT NULL DEFAULT 0");
     ensureColumn(db, "rgpv_pyqs", "qa_pairs_json", "TEXT NOT NULL DEFAULT '[]'");
+    db.exec(`
+        CREATE TABLE IF NOT EXISTS library_ebooks (
+            id TEXT PRIMARY KEY,
+            title TEXT NOT NULL,
+            author TEXT NOT NULL,
+            branch TEXT NOT NULL,
+            subject TEXT NOT NULL,
+            edition TEXT DEFAULT 'Open Edition',
+            isbn TEXT DEFAULT '',
+            pages_estimate INTEGER NOT NULL DEFAULT 320,
+            summary TEXT NOT NULL DEFAULT '',
+            chapters_json TEXT NOT NULL DEFAULT '[]',
+            open_url TEXT DEFAULT '',
+            source_label TEXT NOT NULL DEFAULT 'CampusFlow E-Book Reader',
+            created_by TEXT DEFAULT 'System',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_ebooks_branch ON library_ebooks(branch, subject);
+
+        CREATE TABLE IF NOT EXISTS rgpv_pyq_pdfs (
+            id TEXT PRIMARY KEY,
+            branch TEXT NOT NULL,
+            semester TEXT NOT NULL,
+            subject_code TEXT NOT NULL,
+            subject_name TEXT NOT NULL,
+            exam_year INTEGER NOT NULL,
+            exam_session TEXT NOT NULL,
+            title TEXT NOT NULL,
+            source_type TEXT NOT NULL DEFAULT 'RGPV Question Paper PDF',
+            questions_json TEXT NOT NULL DEFAULT '[]',
+            pdf_base64 TEXT DEFAULT '',
+            uploaded_by TEXT DEFAULT 'System',
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_pyq_pdfs_filter ON rgpv_pyq_pdfs(branch, semester, exam_year);
+    `);
     db.exec("CREATE INDEX IF NOT EXISTS idx_mcq_type ON mcq_questions(question_type, branch_category, difficulty);");
 
     // Migrate legacy NOT NULL author_id on community_posts/comments if present from older builds

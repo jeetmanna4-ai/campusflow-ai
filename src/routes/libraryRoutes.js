@@ -4,6 +4,7 @@ import { getDb } from "../db/database.js";
 import { requireAuthApi, requireRoles } from "../middleware/auth.js";
 import { logAudit } from "../services/auditService.js";
 import { createNotification } from "../services/notificationService.js";
+import { listLibraryEbooks, lookupOrGenerateEbook } from "../services/ebookService.js";
 
 const router = express.Router();
 router.use(requireAuthApi);
@@ -34,13 +35,31 @@ router.get("/", (req, res) => {
 
     res.json({
         success: true,
-        catalogueNotice: "Physical rack and shelf coordinates are synced with the CampusFlow catalogue; live circulation reflects institutional OPAC connection.",
+        catalogueNotice: "Library coordinates and Digital E-Book Reader are synced with the CampusFlow catalogue.",
         subjects: ["All", ...new Set(allBooks.map((b) => b.subject))],
         branches: ["All", ...new Set(allBooks.map((b) => b.branch))],
-        shelves: ["All", ...new Set(allBooks.map((b) => `${b.floor} ${b.shelf_no}`))],
         availabilityOptions: ["All", ...new Set(allBooks.map((b) => b.availability_status))],
         books: filtered
     });
+});
+
+router.get("/ebooks", (req, res) => {
+    const data = listLibraryEbooks({
+        q: req.query.q || "",
+        author: req.query.author || "",
+        branch: req.query.branch || "All"
+    });
+    res.json({ success: true, ...data });
+});
+
+router.post("/ebooks/lookup", async (req, res, next) => {
+    try {
+        const { title = "", author = "", branch = "CSE" } = req.body || {};
+        const result = await lookupOrGenerateEbook({ title, author, branch });
+        res.json({ success: true, ...result });
+    } catch (err) {
+        next(err);
+    }
 });
 
 router.get("/loans", (req, res) => {
@@ -169,7 +188,7 @@ router.patch("/loans/:loanId", requireRoles("librarian", "admin"), (req, res) =>
 
 router.post("/books", requireRoles("librarian", "admin"), (req, res) => {
     const b = req.body || {};
-    const required = ["bookCode", "title", "author", "subject", "branch", "block", "floor", "shelfNo", "rackNo"];
+    const required = ["bookCode", "title", "author", "subject", "branch", "block", "shelfNo", "rackNo"];
     for (const key of required) {
         if (typeof b[key] !== "string" || !b[key].trim()) {
             return res.status(400).json({ success: false, error: `Field '${key}' is required.` });
@@ -198,7 +217,7 @@ router.post("/books", requireRoles("librarian", "admin"), (req, res) => {
         totalCopies,
         totalCopies,
         b.block.trim(),
-        b.floor.trim(),
+        (b.floor || "Central Wing").trim(),
         b.shelfNo.trim(),
         b.rackNo.trim(),
         (b.description || "").trim(),

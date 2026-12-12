@@ -11,6 +11,12 @@ import {
     syncBatchRgpvPyqsWithGemini,
     syncRgpvLiveUpdates
 } from "../services/rgpvSyncService.js";
+import {
+    generatePyqPdfViaGemini,
+    getPyqPdfBinaryById,
+    listRgpvPyqPdfs,
+    saveUploadedPyqPdf
+} from "../services/rgpvPdfService.js";
 
 const router = express.Router();
 router.use(requireAuthApi);
@@ -134,6 +140,80 @@ router.delete("/rgpv/pyqs/:id", requireRoles("faculty", "admin"), (req, res) => 
     db.prepare("DELETE FROM rgpv_pyqs WHERE id = ?").run(req.params.id);
     logAudit({ actorId: req.user.id, actorRole: req.user.role, action: "DELETE_RGPV_PYQ", entityType: "rgpv_pyqs", entityId: req.params.id });
     return res.json({ success: true, message: "RGPV PYQ paper deleted." });
+});
+
+router.get("/rgpv/pyqs/pdfs", (req, res) => {
+    const data = listRgpvPyqPdfs({
+        branch: req.query.branch || "All",
+        semester: req.query.semester || "All",
+        year: req.query.year || "All",
+        q: req.query.q || ""
+    });
+    res.json({ success: true, ...data });
+});
+
+router.post("/rgpv/pyqs/pdfs/generate", async (req, res, next) => {
+    try {
+        const { branch = "CSE", semester = "Semester 4", subjectCode = "", subjectName = "", examYear = 2024 } = req.body || {};
+        if (!String(subjectCode).trim() && !String(subjectName).trim()) {
+            return res.status(400).json({ success: false, error: "Subject Code or Subject Name is required." });
+        }
+        const result = await generatePyqPdfViaGemini({
+            branch,
+            semester,
+            subjectCode,
+            subjectName,
+            examYear,
+            uploadedBy: req.user.fullName
+        });
+        logAudit({ actorId: req.user.id, actorRole: req.user.role, action: "GENERATE_RGPV_PYQ_PDF", entityType: "rgpv_pyq_pdfs", entityId: result.pdfRecord?.id });
+        return res.status(201).json({ success: true, ...result });
+    } catch (err) {
+        return next(err);
+    }
+});
+
+router.post("/rgpv/pyqs/pdfs/upload", (req, res) => {
+    try {
+        const b = req.body || {};
+        const pdfRecord = saveUploadedPyqPdf({
+            branch: b.branch,
+            semester: b.semester,
+            subjectCode: b.subjectCode,
+            subjectName: b.subjectName,
+            examYear: b.examYear,
+            examSession: b.examSession,
+            title: b.title,
+            fileBase64: b.fileBase64,
+            uploadedBy: req.user.fullName
+        });
+        logAudit({ actorId: req.user.id, actorRole: req.user.role, action: "UPLOAD_RGPV_PYQ_PDF", entityType: "rgpv_pyq_pdfs", entityId: pdfRecord?.id });
+        return res.status(201).json({ success: true, message: "PYQ PDF uploaded to archive.", pdfRecord });
+    } catch (err) {
+        return res.status(400).json({ success: false, error: err.message });
+    }
+});
+
+router.get("/rgpv/pyqs/pdfs/:id/download", (req, res) => {
+    const includeAnswers = req.query.solutions === "1" || req.query.solutions === "true";
+    const inline = req.query.inline === "1" || req.query.inline === "true";
+    const file = getPyqPdfBinaryById(req.params.id, { includeAnswers });
+    if (!file) {
+        return res.status(404).json({ success: false, error: "Question paper PDF not found." });
+    }
+
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `${inline ? "inline" : "attachment"}; filename="${file.filename}"`);
+    res.setHeader("Cache-Control", "no-store");
+    return res.send(file.buffer);
+});
+
+router.delete("/rgpv/pyqs/pdfs/:id", requireRoles("faculty", "admin"), (req, res) => {
+    const db = getDb();
+    const row = db.prepare("SELECT id FROM rgpv_pyq_pdfs WHERE id = ?").get(req.params.id);
+    if (!row) return res.status(404).json({ success: false, error: "PDF record not found." });
+    db.prepare("DELETE FROM rgpv_pyq_pdfs WHERE id = ?").run(req.params.id);
+    return res.json({ success: true, message: "PYQ PDF removed." });
 });
 
 router.get("/:id", (req, res) => {

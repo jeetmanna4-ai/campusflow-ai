@@ -647,7 +647,6 @@ async function loadLibrary() {
         author: document.getElementById("libAuthorInput").value.trim(),
         subject: document.getElementById("libSubjectSelect").value,
         branch: document.getElementById("libBranchSelect").value,
-        shelf: document.getElementById("libShelfSelect").value,
         availability: document.getElementById("libAvailSelect").value
     });
 
@@ -655,7 +654,6 @@ async function loadLibrary() {
         const data = await apiRequest(`/api/library?${params.toString()}`);
         fillSelectOptions(document.getElementById("libSubjectSelect"), data.subjects);
         fillSelectOptions(document.getElementById("libBranchSelect"), data.branches);
-        fillSelectOptions(document.getElementById("libShelfSelect"), data.shelves);
         fillSelectOptions(document.getElementById("libAvailSelect"), data.availabilityOptions);
 
         const grid = document.getElementById("libraryBooksGrid");
@@ -673,7 +671,7 @@ async function loadLibrary() {
                 card.appendChild(top);
                 card.appendChild(el("h4", "", b.title));
                 card.appendChild(el("p", "", `${b.author} • ${b.edition} • ISBN: ${b.isbn || "N/A"}`)).style.cssText = "font-size:0.82rem; color:var(--text-muted); margin:4px 0;";
-                card.appendChild(el("div", "alert alert-info", `Physical Location: ${b.block}, ${b.floor}, Shelf ${b.shelf_no}, Rack ${b.rack_no}`)).style.margin = "8px 0";
+                card.appendChild(el("div", "alert alert-info", `Section: ${b.block} • Shelf ${b.shelf_no}, Rack ${b.rack_no}`)).style.margin = "8px 0";
                 const cardActions = el("div", "");
                 cardActions.style.cssText = "display:flex; gap:8px; flex-wrap:wrap;";
                 const reqBtn = el("button", "btn btn-primary btn-sm", "Request Book");
@@ -706,7 +704,7 @@ async function loadLibrary() {
         } else {
             loanData.loans.forEach((l) => {
                 const row = el("div", "alert alert-info");
-                row.textContent = `[${l.status}] ${l.title} (${l.book_code}) • ${l.floor}, Shelf ${l.shelf_no}, Rack ${l.rack_no} ${l.due_date ? `• Due Date: ${l.due_date}` : ""}`;
+                row.textContent = `[${l.status}] ${l.title} (${l.book_code}) • Shelf ${l.shelf_no}, Rack ${l.rack_no} ${l.due_date ? `• Due Date: ${l.due_date}` : ""}`;
                 loansEl.appendChild(row);
             });
         }
@@ -759,7 +757,6 @@ function startEditBook(b) {
     document.getElementById("bkSubject").value = b.subject || "";
     document.getElementById("bkBranch").value = b.branch || "";
     document.getElementById("bkBlock").value = b.block || "Central Library";
-    document.getElementById("bkFloor").value = b.floor || "";
     document.getElementById("bkShelf").value = b.shelf_no || "";
     document.getElementById("bkRack").value = b.rack_no || "";
     document.getElementById("bkCopies").value = b.total_copies || 1;
@@ -780,7 +777,7 @@ function resetBookForm() {
 
 document.getElementById("bkCancelBtn")?.addEventListener("click", resetBookForm);
 
-["libSearchInput", "libAuthorInput", "libSubjectSelect", "libBranchSelect", "libShelfSelect", "libAvailSelect"].forEach((id) => {
+["libSearchInput", "libAuthorInput", "libSubjectSelect", "libBranchSelect", "libAvailSelect"].forEach((id) => {
     const onLibChange = () => {
         if (state.memoryRestored) {
             saveAccountMemory({
@@ -806,7 +803,6 @@ document.getElementById("addBookForm").addEventListener("submit", async (e) => {
         subject: document.getElementById("bkSubject").value,
         branch: document.getElementById("bkBranch").value,
         block: document.getElementById("bkBlock").value,
-        floor: document.getElementById("bkFloor").value,
         shelfNo: document.getElementById("bkShelf").value,
         rackNo: document.getElementById("bkRack").value,
         totalCopies: Number(document.getElementById("bkCopies").value)
@@ -824,6 +820,177 @@ document.getElementById("addBookForm").addEventListener("submit", async (e) => {
     } catch (err) {
         showToast(err.message, "error");
     }
+});
+
+// ---------- ONLINE E-BOOK LIBRARY & READER WINDOW ----------
+
+let ebookFontSizePx = 15;
+
+function switchLibraryMode(mode = "physical") {
+    const physicalPane = document.getElementById("libPhysicalPane");
+    const ebookPane = document.getElementById("libEbookPane");
+    const physBtn = document.getElementById("libModePhysicalBtn");
+    const ebBtn = document.getElementById("libModeEbookBtn");
+    const isEbook = mode === "ebooks";
+    if (physicalPane) physicalPane.hidden = isEbook;
+    if (ebookPane) ebookPane.hidden = !isEbook;
+    if (physBtn) physBtn.className = `btn btn-sm ${isEbook ? "btn-secondary" : "btn-primary"}`;
+    if (ebBtn) ebBtn.className = `btn btn-sm ${isEbook ? "btn-primary" : "btn-secondary"}`;
+    if (isEbook) loadEbooks();
+}
+
+function openEbookReader(eb) {
+    const modal = document.getElementById("ebookReaderModal");
+    if (!modal || !eb) return;
+    document.getElementById("ebookModalMetaPill").textContent = `${eb.branch} • ${eb.subject} • ${eb.edition || "Online E-Book"}`;
+    document.getElementById("ebookModalTitle").textContent = eb.title;
+    document.getElementById("ebookModalAuthor").textContent = `By ${eb.author}${eb.isbn ? ` • ISBN: ${eb.isbn}` : ""} • ~${eb.pages_estimate || 320} pages`;
+    document.getElementById("ebookModalSummary").textContent = eb.summary || "Online engineering study reader.";
+    const extLink = document.getElementById("ebookExternalOpenLink");
+    if (extLink) {
+        extLink.href = eb.open_url || `https://openlibrary.org/search?q=${encodeURIComponent(eb.title)}`;
+    }
+
+    const chapters = Array.isArray(eb.chapters) && eb.chapters.length
+        ? eb.chapters
+        : [{ title: "Overview & Notes", keyTopics: eb.subject, summaryNotes: eb.summary }];
+    const tabsEl = document.getElementById("ebookChapterTabs");
+    const bodyEl = document.getElementById("ebookReaderBody");
+    bodyEl.style.fontSize = `${ebookFontSizePx}px`;
+
+    const renderChapter = (idx) => {
+        const ch = chapters[idx] || chapters[0];
+        Array.from(tabsEl.children).forEach((btn, i) => {
+            btn.className = `btn btn-sm ${i === idx ? "btn-primary" : "btn-secondary"}`;
+        });
+        bodyEl.innerHTML = "";
+        bodyEl.appendChild(el("h3", "", ch.title)).style.marginBottom = "6px";
+        const kp = el("div", "pill pill-sky", `Key Topics: ${ch.keyTopics || eb.subject}`);
+        kp.style.marginBottom = "12px";
+        bodyEl.appendChild(kp);
+        const notes = el("div", "", ch.summaryNotes || eb.summary);
+        notes.style.cssText = "white-space:pre-line; color:var(--text-primary);";
+        bodyEl.appendChild(notes);
+    };
+
+    tabsEl.innerHTML = "";
+    chapters.forEach((ch, idx) => {
+        const b = el("button", "btn btn-sm btn-secondary", `Ch. ${idx + 1}`);
+        b.type = "button";
+        b.title = ch.title;
+        b.addEventListener("click", () => renderChapter(idx));
+        tabsEl.appendChild(b);
+    });
+    renderChapter(0);
+    modal.hidden = false;
+}
+
+async function loadEbooks() {
+    const q = document.getElementById("ebookSearchInput")?.value.trim() || "";
+    const author = document.getElementById("ebookAuthorInput")?.value.trim() || "";
+    const branch = document.getElementById("ebookBranchSelect")?.value || "All";
+    try {
+        const params = new URLSearchParams({ q, author, branch });
+        const data = await apiRequest(`/api/library/ebooks?${params.toString()}`);
+        fillSelectOptions(document.getElementById("ebookBranchSelect"), data.branches || ["All"]);
+
+        const grid = document.getElementById("ebookCardsGrid");
+        if (!grid) return;
+        grid.innerHTML = "";
+        if (!data.ebooks?.length) {
+            grid.appendChild(
+                el(
+                    "div",
+                    "empty-state",
+                    `No pre-indexed e-book matched "${q || author}". Click "Find / Open via Gemini AI" above to generate its interactive online study reader!`
+                )
+            );
+            return;
+        }
+        data.ebooks.forEach((eb) => {
+            const card = el("article", "card-3d card-3d-hover");
+            card.style.cssText = "padding:18px; display:flex; flex-direction:column; gap:8px;";
+            const top = el("div", "");
+            top.style.cssText = "display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;";
+            top.appendChild(el("span", "pill pill-cyan", `${eb.branch} • ${eb.subject}`));
+            top.appendChild(el("span", "pill pill-emerald", `${(eb.chapters || []).length} Chapters Online`));
+            card.appendChild(top);
+            card.appendChild(el("h4", "", eb.title));
+            card.appendChild(el("div", "", `Author: ${eb.author} • ${eb.edition}`)).style.cssText = "font-size:0.82rem; color:var(--text-muted); font-weight:600;";
+            card.appendChild(el("p", "", eb.summary)).style.cssText = "font-size:0.82rem; color:var(--text-secondary); line-height:1.45;";
+            const foot = el("div", "");
+            foot.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;";
+            const readBtn = el("button", "btn btn-primary btn-sm", "Read Online");
+            readBtn.type = "button";
+            readBtn.addEventListener("click", () => openEbookReader(eb));
+            foot.appendChild(readBtn);
+            if (eb.open_url) {
+                const ext = el("a", "btn btn-secondary btn-sm", "Open Source ↗");
+                ext.href = eb.open_url;
+                ext.target = "_blank";
+                ext.rel = "noopener noreferrer";
+                foot.appendChild(ext);
+            }
+            card.appendChild(foot);
+            grid.appendChild(card);
+        });
+    } catch (err) {
+        showToast(err.message, "error");
+    }
+}
+
+document.getElementById("libModePhysicalBtn")?.addEventListener("click", () => switchLibraryMode("physical"));
+document.getElementById("libModeEbookBtn")?.addEventListener("click", () => switchLibraryMode("ebooks"));
+
+["ebookSearchInput", "ebookAuthorInput", "ebookBranchSelect"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", loadEbooks);
+    document.getElementById(id)?.addEventListener("change", loadEbooks);
+});
+
+document.getElementById("ebookGeminiFindBtn")?.addEventListener("click", async () => {
+    const btn = document.getElementById("ebookGeminiFindBtn");
+    const title = document.getElementById("ebookSearchInput")?.value.trim() || "";
+    const author = document.getElementById("ebookAuthorInput")?.value.trim() || "";
+    const branch = document.getElementById("ebookBranchSelect")?.value || "CSE";
+    if (!title && !author) {
+        showToast("Type a book title, topic, or author name to open with Gemini AI.", "info");
+        return;
+    }
+    btn.disabled = true;
+    btn.textContent = "Preparing E-Book...";
+    try {
+        const res = await apiRequest("/api/library/ebooks/lookup", {
+            method: "POST",
+            body: JSON.stringify({ title, author, branch: branch === "All" ? (state.user?.department || "CSE") : branch })
+        });
+        if (res.ebook) {
+            openEbookReader(res.ebook);
+            await loadEbooks();
+            showToast(`Opened Online E-Book Reader for "${res.ebook.title}".`);
+        }
+    } catch (err) {
+        showToast(err.message, "error");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Find / Open via Gemini AI";
+    }
+});
+
+document.getElementById("closeEbookModalBtn")?.addEventListener("click", () => {
+    document.getElementById("ebookReaderModal").hidden = true;
+});
+document.getElementById("ebookReaderModal")?.addEventListener("click", (e) => {
+    if (e.target.id === "ebookReaderModal") e.target.hidden = true;
+});
+document.getElementById("ebookFontUpBtn")?.addEventListener("click", () => {
+    ebookFontSizePx = Math.min(22, ebookFontSizePx + 1);
+    const body = document.getElementById("ebookReaderBody");
+    if (body) body.style.fontSize = `${ebookFontSizePx}px`;
+});
+document.getElementById("ebookFontDownBtn")?.addEventListener("click", () => {
+    ebookFontSizePx = Math.max(12, ebookFontSizePx - 1);
+    const body = document.getElementById("ebookReaderBody");
+    if (body) body.style.fontSize = `${ebookFontSizePx}px`;
 });
 
 // ---------- NOTICEBOARD & AI ----------

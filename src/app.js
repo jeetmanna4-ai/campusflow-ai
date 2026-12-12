@@ -65,7 +65,7 @@ export function createApp() {
         return next();
     });
 
-    app.use(express.json({ limit: "2mb" }));
+    app.use(express.json({ limit: "4mb" }));
 
     // Protected and entry HTML routes (mounted before static middleware)
     app.get(["/", "/index.html"], (req, res) => {

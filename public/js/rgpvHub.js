@@ -1,4 +1,4 @@
-import { apiRequest } from "./api.js";
+import { apiRequest, resolveApiUrl } from "./api.js";
 
 export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
     function isStaff() {
@@ -42,7 +42,10 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
 
         try {
             const params = new URLSearchParams({ branch, semester, q });
-            const data = await apiRequest(`/api/notices/rgpv/pyqs?${params.toString()}`);
+            const [data] = await Promise.all([
+                apiRequest(`/api/notices/rgpv/pyqs?${params.toString()}`),
+                loadPyqPdfs()
+            ]);
 
             populateFilterSelect(document.getElementById("pyqBranchSelect"), data.branches, "All RGPV Branches");
             populateFilterSelect(document.getElementById("pyqSemSelect"), data.semesters, "All Semesters");
@@ -51,6 +54,98 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
 
             const addPanel = document.getElementById("addRgpvPyqPanel");
             if (addPanel) addPanel.hidden = !isStaff();
+        } catch (err) {
+            showToast(err.message, "error");
+        }
+    }
+
+    function openPdfViewerModal(pdf) {
+        const modal = document.getElementById("pyqPdfViewerModal");
+        const frame = document.getElementById("pyqPdfViewerFrame");
+        const dlBtn = document.getElementById("pyqPdfModalDownloadBtn");
+        const titleEl = document.getElementById("pyqPdfModalTitle");
+        const yearPill = document.getElementById("pyqPdfModalYearPill");
+        if (!modal || !frame) return;
+
+        const inlineUrl = resolveApiUrl(`/api/notices/rgpv/pyqs/pdfs/${encodeURIComponent(pdf.id)}/download?inline=1`);
+        const downloadUrl = resolveApiUrl(`/api/notices/rgpv/pyqs/pdfs/${encodeURIComponent(pdf.id)}/download`);
+        frame.src = inlineUrl;
+        if (dlBtn) {
+            dlBtn.href = downloadUrl;
+            dlBtn.setAttribute("download", `RGPV-${pdf.subject_code}-${pdf.exam_year}.pdf`);
+        }
+        if (titleEl) titleEl.textContent = pdf.title || `${pdf.subject_code} ${pdf.subject_name}`;
+        if (yearPill) yearPill.textContent = `Exam Year: ${pdf.exam_year} (${pdf.exam_session})`;
+        modal.hidden = false;
+    }
+
+    async function loadPyqPdfs() {
+        const branch = document.getElementById("pyqPdfBranchSelect")?.value || "All";
+        const semester = document.getElementById("pyqPdfSemSelect")?.value || "All";
+        const year = document.getElementById("pyqPdfYearSelect")?.value || "All";
+        const q = (document.getElementById("pyqPdfSearchInput")?.value || "").trim();
+
+        try {
+            const params = new URLSearchParams({ branch, semester, year, q });
+            const data = await apiRequest(`/api/notices/rgpv/pyqs/pdfs?${params.toString()}`);
+
+            populateFilterSelect(document.getElementById("pyqPdfBranchSelect"), data.branches, "All Branches");
+            populateFilterSelect(document.getElementById("pyqPdfSemSelect"), data.semesters, "All Semesters");
+            populateFilterSelect(document.getElementById("pyqPdfYearSelect"), data.years, "All Exam Years");
+
+            const grid = document.getElementById("rgpvPyqPdfsGrid");
+            if (!grid) return;
+            grid.innerHTML = "";
+
+            const pdfs = data.pdfs || [];
+            if (!pdfs.length) {
+                grid.appendChild(
+                    el(
+                        "div",
+                        "empty-state",
+                        "No question paper PDFs matched this filter. Generate one via Gemini AI or upload a PDF above!"
+                    )
+                );
+                return;
+            }
+
+            pdfs.forEach((p) => {
+                const card = el("article", "card-3d card-3d-hover");
+                card.style.cssText = "padding:16px; display:flex; flex-direction:column; gap:8px;";
+
+                const top = el("div", "");
+                top.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;";
+                top.appendChild(el("span", "pill pill-cyan", `Year: ${p.exam_year} • ${p.exam_session}`));
+                top.appendChild(el("span", "pill pill-sky", `${p.branch} • ${p.semester}`));
+                card.appendChild(top);
+
+                card.appendChild(el("h4", "", `${p.subject_code}: ${p.subject_name}`));
+                card.appendChild(el("div", "", `${p.title}`)).style.cssText = "font-size:0.82rem; font-weight:600; color:var(--text-secondary);";
+                card.appendChild(el("div", "", `Source: ${p.source_type} • Uploaded by: ${p.uploaded_by || "System"}`)).style.cssText = "font-size:0.76rem; color:var(--text-muted);";
+
+                const actions = el("div", "");
+                actions.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px;";
+
+                const viewBtn = el("button", "btn btn-primary btn-sm", "View PDF");
+                viewBtn.type = "button";
+                viewBtn.addEventListener("click", () => openPdfViewerModal(p));
+                actions.appendChild(viewBtn);
+
+                const dlLink = el("a", "btn btn-secondary btn-sm", `Download PDF (${p.exam_year})`);
+                dlLink.href = resolveApiUrl(`/api/notices/rgpv/pyqs/pdfs/${encodeURIComponent(p.id)}/download`);
+                dlLink.setAttribute("download", `RGPV-${p.subject_code}-${p.exam_year}.pdf`);
+                actions.appendChild(dlLink);
+
+                if (!p.hasUploadedPdf && p.questionCount > 0) {
+                    const solLink = el("a", "btn btn-ghost btn-sm", "Download + Solutions PDF");
+                    solLink.href = resolveApiUrl(`/api/notices/rgpv/pyqs/pdfs/${encodeURIComponent(p.id)}/download?solutions=1`);
+                    solLink.setAttribute("download", `RGPV-${p.subject_code}-${p.exam_year}-Solutions.pdf`);
+                    actions.appendChild(solLink);
+                }
+
+                card.appendChild(actions);
+                grid.appendChild(card);
+            });
         } catch (err) {
             showToast(err.message, "error");
         }
@@ -341,6 +436,97 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
     ["pyqBranchSelect", "pyqSemSelect", "pyqSearchInput"].forEach((id) => {
         document.getElementById(id)?.addEventListener("input", loadRgpvPyqs);
         document.getElementById(id)?.addEventListener("change", loadRgpvPyqs);
+    });
+
+    ["pyqPdfBranchSelect", "pyqPdfSemSelect", "pyqPdfYearSelect", "pyqPdfSearchInput"].forEach((id) => {
+        document.getElementById(id)?.addEventListener("input", loadPyqPdfs);
+        document.getElementById(id)?.addEventListener("change", loadPyqPdfs);
+    });
+
+    document.getElementById("generatePyqPdfForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById("pdfGenBtn");
+        btn.disabled = true;
+        btn.textContent = "Generating PDF...";
+        try {
+            const res = await apiRequest("/api/notices/rgpv/pyqs/pdfs/generate", {
+                method: "POST",
+                body: JSON.stringify({
+                    branch: document.getElementById("pdfGenBranch").value,
+                    semester: document.getElementById("pdfGenSem").value,
+                    examYear: Number(document.getElementById("pdfGenYear").value),
+                    subjectCode: document.getElementById("pdfGenCode").value,
+                    subjectName: document.getElementById("pdfGenName").value
+                })
+            });
+            showToast(`Created ${res.pdfRecord?.subject_code} (${res.pdfRecord?.exam_year}) PDF!`);
+            e.target.reset();
+            await loadPyqPdfs();
+            if (res.pdfRecord) openPdfViewerModal(res.pdfRecord);
+        } catch (err) {
+            showToast(err.message, "error");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Create & Save Question Paper PDF";
+        }
+    });
+
+    document.getElementById("uploadPyqPdfForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById("pdfUpFile");
+        const file = fileInput?.files?.[0];
+        if (!file) {
+            showToast("Select a .pdf file first.", "error");
+            return;
+        }
+        if (file.size > 2.5 * 1024 * 1024) {
+            showToast("PDF size must be 2.5 MB or smaller.", "error");
+            return;
+        }
+        const btn = document.getElementById("pdfUpBtn");
+        btn.disabled = true;
+        btn.textContent = "Uploading PDF...";
+        try {
+            const fileBase64 = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ""));
+                reader.onerror = () => reject(new Error("Could not read PDF file."));
+                reader.readAsDataURL(file);
+            });
+            const res = await apiRequest("/api/notices/rgpv/pyqs/pdfs/upload", {
+                method: "POST",
+                body: JSON.stringify({
+                    branch: document.getElementById("pdfUpBranch").value,
+                    semester: document.getElementById("pdfUpSem").value,
+                    examYear: Number(document.getElementById("pdfUpYear").value),
+                    subjectCode: document.getElementById("pdfUpCode").value,
+                    subjectName: document.getElementById("pdfUpName").value,
+                    fileBase64
+                })
+            });
+            showToast(`Uploaded ${res.pdfRecord?.subject_code} (${res.pdfRecord?.exam_year}) PDF cleanly!`);
+            e.target.reset();
+            await loadPyqPdfs();
+        } catch (err) {
+            showToast(err.message, "error");
+        } finally {
+            btn.disabled = false;
+            btn.textContent = "Upload PYQ PDF to Archive";
+        }
+    });
+
+    document.getElementById("closePyqPdfModalBtn")?.addEventListener("click", () => {
+        const m = document.getElementById("pyqPdfViewerModal");
+        const f = document.getElementById("pyqPdfViewerFrame");
+        if (f) f.src = "about:blank";
+        if (m) m.hidden = true;
+    });
+    document.getElementById("pyqPdfViewerModal")?.addEventListener("click", (e) => {
+        if (e.target.id === "pyqPdfViewerModal") {
+            const f = document.getElementById("pyqPdfViewerFrame");
+            if (f) f.src = "about:blank";
+            e.target.hidden = true;
+        }
     });
 
     return { loadRgpvPyqs, renderNoticeSyncBanner };

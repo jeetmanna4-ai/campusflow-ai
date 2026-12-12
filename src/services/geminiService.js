@@ -316,3 +316,19 @@ ${notice.body}
         keyFacts: []
     };
 }
+
+export async function generateStructuredJsonWithGemini({ systemInstruction, promptText, temperature = 0.2 }) {
+    const response = await generateWithModelFallback({
+        contents: promptText,
+        config: {
+            systemInstruction,
+            temperature,
+            responseMimeType: "application/json"
+        }
+    });
+    const rawText = response.text?.trim();
+    if (!rawText) {
+        throw new Error("Gemini returned an empty response.");
+    }
+    return parseJsonSafe(rawText);
+}
