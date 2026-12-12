@@ -12,10 +12,11 @@ const BLOB_DB_KEY = "campusflow.db";
 let runtimePromise = null;
 let requestMutex = Promise.resolve();
 let syncedBlobEtag = null;
+let localRev = 0;
 
 function getBlobStoreSafe() {
     try {
-        return getStore(BLOB_STORE_NAME);
+        return getStore({ name: BLOB_STORE_NAME, consistency: "strong" });
     } catch {
         return null;
     }
@@ -37,14 +38,22 @@ async function syncDbFromBlobIfUpdated() {
     if (!store) return;
 
     try {
-        const meta = await store.getMetadata(BLOB_DB_KEY);
+        const meta = await store.getMetadata(BLOB_DB_KEY, { consistency: "strong" });
         const hasLocalDb = fs.existsSync(ENV.DB_PATH) && fs.statSync(ENV.DB_PATH).size > 0;
         if (!meta?.etag) return;
+
+        const remoteRev = Number(meta?.metadata?.rev || 0);
         if (hasLocalDb && syncedBlobEtag && meta.etag === syncedBlobEtag) {
             return;
         }
+        if (hasLocalDb && localRev > 0 && remoteRev > 0 && remoteRev <= localRev) {
+            return;
+        }
 
-        const entry = await store.getWithMetadata(BLOB_DB_KEY, { type: "arrayBuffer" });
+        const entry = await store.getWithMetadata(BLOB_DB_KEY, {
+            type: "arrayBuffer",
+            consistency: "strong"
+        });
         if (!entry || !entry.data || entry.data.byteLength === 0) return;
 
         resetDbConnection();
@@ -52,6 +61,10 @@ async function syncDbFromBlobIfUpdated() {
         fs.mkdirSync(path.dirname(ENV.DB_PATH), { recursive: true });
         fs.writeFileSync(ENV.DB_PATH, Buffer.from(entry.data));
         syncedBlobEtag = entry.etag || meta.etag;
+        const downloadedRev = Number(entry?.metadata?.rev || remoteRev || 0);
+        if (downloadedRev > localRev) {
+            localRev = downloadedRev;
+        }
     } catch (err) {
         console.warn("[Netlify Blobs] DB sync-in skipped:", err?.message || err);
     }
@@ -74,7 +87,10 @@ async function persistDbToBlob(force = false) {
         if (!fs.existsSync(ENV.DB_PATH)) return;
         const payload = fs.readFileSync(ENV.DB_PATH);
         if (payload.byteLength === 0) return;
-        const result = await store.set(BLOB_DB_KEY, payload);
+        localRev += 1;
+        const result = await store.set(BLOB_DB_KEY, payload, {
+            metadata: { rev: String(localRev), updatedAt: Date.now() }
+        });
         if (result?.etag) {
             syncedBlobEtag = result.etag;
         }
