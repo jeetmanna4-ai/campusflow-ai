@@ -2,11 +2,17 @@
  * Lightweight 3D motion engine, ambient particle canvas, and cinematic video-reel hero loop.
  */
 
-const GOOGLE_RGB = [
-    "66, 133, 244",   // Blue
-    "234, 67, 53",    // Red
-    "251, 188, 5",    // Yellow
-    "52, 168, 83"     // Green
+const MONOCHROME_LIGHT_RGB = [
+    "24, 24, 27",
+    "63, 63, 70",
+    "82, 82, 91",
+    "113, 113, 122"
+];
+const MONOCHROME_DARK_RGB = [
+    "244, 244, 245",
+    "212, 212, 216",
+    "161, 161, 170",
+    "113, 113, 122"
 ];
 
 const CUBE_VERTS = [
@@ -77,7 +83,7 @@ export function initAmbientMotionCanvas() {
         vx: (Math.random() - 0.5) * 0.00055,
         vy: (Math.random() - 0.5) * 0.00045,
         r: 1.5 + (i % 3) * 1.1,
-        rgb: GOOGLE_RGB[i % GOOGLE_RGB.length]
+        shadeIdx: i % MONOCHROME_LIGHT_RGB.length
     }));
 
     const shapes3d = Array.from({ length: 5 }, (_, i) => ({
@@ -94,7 +100,7 @@ export function initAmbientMotionCanvas() {
         raz: 0.005 + Math.random() * 0.006,
         size: 16 + (i % 3) * 7,
         isOcta: i % 2 === 1,
-        rgb: GOOGLE_RGB[i % GOOGLE_RGB.length],
+        shadeIdx: i % MONOCHROME_LIGHT_RGB.length,
         proj: Array.from({ length: 8 }, () => [0, 0])
     }));
 
@@ -118,11 +124,13 @@ export function initAmbientMotionCanvas() {
         pointerOffsetX += (targetOffsetX - pointerOffsetX) * 0.09;
         pointerOffsetY += (targetOffsetY - pointerOffsetY) * 0.09;
 
+        const palette = isDark ? MONOCHROME_DARK_RGB : MONOCHROME_LIGHT_RGB;
         const maxDistSq = 135 * 135;
 
         // 1. Lightweight 3D depth particles & connections
         for (let i = 0; i < particles.length; i += 1) {
             const p = particles[i];
+            const rgb = palette[p.shadeIdx];
             p.x += p.vx * (0.65 + p.z);
             p.y += p.vy * (0.65 + p.z);
             if (p.x < 0) p.x = 1;
@@ -142,7 +150,7 @@ export function initAmbientMotionCanvas() {
                 const distSq = dx * dx + dy * dy;
                 if (distSq < maxDistSq) {
                     const alpha = (1 - distSq / maxDistSq) * (isDark ? 0.14 : 0.10);
-                    ctx.strokeStyle = `rgba(${p.rgb}, ${alpha.toFixed(2)})`;
+                    ctx.strokeStyle = `rgba(${rgb}, ${alpha.toFixed(2)})`;
                     ctx.lineWidth = 0.9;
                     ctx.beginPath();
                     ctx.moveTo(px, py);
@@ -151,7 +159,7 @@ export function initAmbientMotionCanvas() {
                 }
             }
 
-            ctx.fillStyle = `rgba(${p.rgb}, ${((isDark ? 0.32 : 0.22) * p.z).toFixed(2)})`;
+            ctx.fillStyle = `rgba(${rgb}, ${((isDark ? 0.30 : 0.22) * p.z).toFixed(2)})`;
             ctx.beginPath();
             ctx.arc(px, py, p.r * p.z, 0, Math.PI * 2);
             ctx.fill();
@@ -161,6 +169,7 @@ export function initAmbientMotionCanvas() {
         const fov = 260;
         for (let idx = 0; idx < shapes3d.length; idx += 1) {
             const s = shapes3d[idx];
+            const rgb = palette[s.shadeIdx];
             s.x += s.vx;
             s.y += s.vy;
             if (s.x < -0.05) s.x = 1.05;
@@ -184,8 +193,8 @@ export function initAmbientMotionCanvas() {
                 s.proj[v][1] = cy + ry * s.size * s.z * scale * 1.5;
             }
 
-            const strokeAlpha = (isDark ? 0.22 : 0.16) * s.z;
-            ctx.strokeStyle = `rgba(${s.rgb}, ${strokeAlpha.toFixed(2)})`;
+            const strokeAlpha = (isDark ? 0.20 : 0.16) * s.z;
+            ctx.strokeStyle = `rgba(${rgb}, ${strokeAlpha.toFixed(2)})`;
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             for (let e = 0; e < edges.length; e += 1) {
