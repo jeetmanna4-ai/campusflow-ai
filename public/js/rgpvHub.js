@@ -162,12 +162,15 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
             grid.innerHTML = "";
 
             const pdfs = data.pdfs || [];
+            const devTools = document.getElementById("pyqPdfDeveloperTools");
+            if (devTools) devTools.hidden = !isStaff();
+
             if (!pdfs.length) {
                 grid.appendChild(
                     el(
                         "div",
                         "empty-state",
-                        "No question paper PDFs matched this filter. Generate one via Gemini AI or upload a PDF above!"
+                        "No question paper PDFs uploaded yet. This section will be updated by the developer once college permission is granted."
                     )
                 );
                 return;

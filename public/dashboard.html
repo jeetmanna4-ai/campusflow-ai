@@ -968,15 +968,15 @@
                     </div>
 
                     <div id="pyqPdfPane">
-                        <!-- Dedicated RGPV Previous Year Question Paper PDFs Archive -->
+                        <!-- Dedicated RGPV Previous Year Question Paper PDFs Archive (Blank until Developer/College Permission Upload) -->
                         <div id="rgpvPyqPdfSection" class="card-3d" style="padding:20px; margin-bottom:18px;">
                             <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
                                 <div>
                                     <span class="pill pill-sky">Previous Year Question Paper PDFs</span>
-                                    <h3 style="margin-top:4px;">&#128196; Previous Year PDFs (Open, Read &amp; Download Question Papers)</h3>
-                                    <p style="font-size:0.82rem; color:var(--text-secondary);">Click <strong>Open &amp; Read PDF</strong> on any subject card below to read all question paper questions or download the `.pdf` by exam year.</p>
+                                    <h3 style="margin-top:4px;">&#128196; Question Paper PDFs</h3>
+                                    <p style="font-size:0.82rem; color:var(--text-secondary);">Official previous year question paper PDFs will be uploaded here by the developer once college permission is granted.</p>
                                 </div>
-                                <span class="pill pill-emerald">Download &amp; Upload PDFs</span>
+                                <span class="pill pill-amber">Awaiting College Permission</span>
                             </div>
 
                             <div class="toolbar">
@@ -991,66 +991,11 @@
                                     <option value="All">All Exam Years</option>
                                 </select>
                             </div>
-                            <div id="rgpvPyqPdfsGrid" class="grid-2" style="margin-bottom:18px;"></div>
+                            <div id="rgpvPyqPdfsGrid" class="grid-2" style="margin-bottom:14px;"></div>
 
-                            <div class="grid-2">
-                                <form id="generatePyqPdfForm" class="card-3d form-stack" style="padding:14px; background:var(--surface-soft);">
-                                    <strong style="font-size:0.88rem; color:var(--sky-600);">Generate Question Paper PDF via Gemini AI</strong>
-                                    <div class="grid-3">
-                                        <div>
-                                            <label for="pdfGenBranch">Branch</label>
-                                            <select id="pdfGenBranch">
-                                                <option value="CSE">CSE</option>
-                                                <option value="IT">IT</option>
-                                                <option value="AIML">AIML</option>
-                                                <option value="ECE">ECE</option>
-                                                <option value="Mechanical">Mechanical</option>
-                                                <option value="Civil">Civil</option>
-                                                <option value="Electrical">Electrical</option>
-                                                <option value="All First Year">All First Year</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label for="pdfGenSem">Semester</label>
-                                            <select id="pdfGenSem">
-                                                <option value="Semester 1">Semester 1</option>
-                                                <option value="Semester 2">Semester 2</option>
-                                                <option value="Semester 3">Semester 3</option>
-                                                <option value="Semester 4" selected>Semester 4</option>
-                                                <option value="Semester 5">Semester 5</option>
-                                                <option value="Semester 6">Semester 6</option>
-                                                <option value="Semester 7">Semester 7</option>
-                                                <option value="Semester 8">Semester 8</option>
-                                            </select>
-                                        </div>
-                                        <div>
-                                            <label for="pdfGenYear">Exam Year</label>
-                                            <select id="pdfGenYear">
-                                                <option value="2025">2025</option>
-                                                <option value="2024" selected>2024</option>
-                                                <option value="2023">2023</option>
-                                                <option value="2022">2022</option>
-                                                <option value="2021">2021</option>
-                                                <option value="2020">2020</option>
-                                                <option value="2019">2019</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="grid-2">
-                                        <div>
-                                            <label for="pdfGenCode">Subject Code</label>
-                                            <input type="text" id="pdfGenCode" placeholder="e.g. CS-501" required>
-                                        </div>
-                                        <div>
-                                            <label for="pdfGenName">Subject Name</label>
-                                            <input type="text" id="pdfGenName" placeholder="e.g. Theory of Computation" required>
-                                        </div>
-                                    </div>
-                                    <button type="submit" id="pdfGenBtn" class="btn btn-primary btn-sm" style="align-self:flex-start;">Create &amp; Save Question Paper PDF</button>
-                                </form>
-
+                            <div id="pyqPdfDeveloperTools" hidden>
                                 <form id="uploadPyqPdfForm" class="card-3d form-stack" style="padding:14px; background:var(--surface-soft);">
-                                    <strong style="font-size:0.88rem; color:var(--sky-600);">Upload Question Paper PDF (Max 2.5 MB)</strong>
+                                    <strong style="font-size:0.88rem; color:var(--sky-600);">Developer / Admin Upload Question Paper PDF (Max 2.5 MB)</strong>
                                     <div class="grid-3">
                                         <div>
                                             <label for="pdfUpBranch">Branch</label>

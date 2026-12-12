@@ -152,7 +152,7 @@ router.get("/rgpv/pyqs/pdfs", (req, res) => {
     res.json({ success: true, ...data });
 });
 
-router.post("/rgpv/pyqs/pdfs/generate", async (req, res, next) => {
+router.post("/rgpv/pyqs/pdfs/generate", requireRoles("faculty", "admin"), async (req, res, next) => {
     try {
         const { branch = "CSE", semester = "Semester 4", subjectCode = "", subjectName = "", examYear = 2024 } = req.body || {};
         if (!String(subjectCode).trim() && !String(subjectName).trim()) {
@@ -173,7 +173,7 @@ router.post("/rgpv/pyqs/pdfs/generate", async (req, res, next) => {
     }
 });
 
-router.post("/rgpv/pyqs/pdfs/upload", (req, res) => {
+router.post("/rgpv/pyqs/pdfs/upload", requireRoles("faculty", "admin"), (req, res) => {
     try {
         const b = req.body || {};
         const pdfRecord = saveUploadedPyqPdf({
