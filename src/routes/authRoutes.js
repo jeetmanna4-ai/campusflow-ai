@@ -45,24 +45,6 @@ function seedInitialUserNotifications(userId) {
         message: "Review exam form and enrollment verification guidelines in the Noticeboard.",
         linkSection: "notices"
     });
-    createNotification({
-        userId,
-        category: "library",
-        entityId: "bk-09",
-        type: "library",
-        title: "Smart Library Catalogue Ready",
-        message: "Explore 35 textbooks, shelf locations, and manage your reading loans.",
-        linkSection: "library"
-    });
-    createNotification({
-        userId,
-        category: "community",
-        entityId: "post-104",
-        type: "reply",
-        title: "Campus FAQ Thread Highlight",
-        message: "Read the RGPV payment & enrollment verification guide in Community.",
-        linkSection: "community"
-    });
 }
 
 function validateAvatarDataUrl(url) {

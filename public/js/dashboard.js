@@ -439,7 +439,10 @@ document.getElementById("memoryNoteForm")?.addEventListener("submit", (e) => {
 function renderNotifications() {
     const badge = document.getElementById("notifUnreadBadge");
     const visibleNotifications = (state.notifications || []).filter(
-        (n) => n.status !== "declined" && n.status !== "cleared"
+        (n) =>
+            n.status !== "declined" &&
+            n.status !== "cleared" &&
+            (n.category === "notice" || n.type === "notice" || n.type === "challenge" || n.category === "quiz")
     );
     const unread = visibleNotifications.filter((n) => !n.is_read).length;
     badge.textContent = String(unread);

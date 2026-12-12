@@ -3,7 +3,6 @@ import crypto from "crypto";
 import { getDb } from "../db/database.js";
 import { requireAuthApi, requireRoles } from "../middleware/auth.js";
 import { logAudit } from "../services/auditService.js";
-import { createNotification } from "../services/notificationService.js";
 import { listLibraryEbooks, lookupOrGenerateEbook } from "../services/ebookService.js";
 
 const router = express.Router();
@@ -118,14 +117,6 @@ router.post("/requests", (req, res) => {
         VALUES (?, ?, ?, 'Requested', ?, ?)
     `).run(loanId, bookId, req.user.id, now, String(notes).trim().slice(0, 300));
 
-    createNotification({
-        userId: req.user.id,
-        type: "library",
-        title: "Book Request Placed",
-        message: `Requested "${book.title}" — ${book.block}, Shelf ${book.shelf_no}, Rack ${book.rack_no}.`,
-        linkSection: "library"
-    });
-
     return res.status(201).json({
         success: true,
         message: `Book request submitted for ${book.title}. Location: ${book.block}, Shelf ${book.shelf_no}, Rack ${book.rack_no}.`,
@@ -198,14 +189,6 @@ router.patch("/loans/:loanId", requireRoles("librarian", "admin"), (req, res) =>
 
         db.prepare("UPDATE book_loans SET status = 'Issued', issued_at = ?, due_date = ? WHERE id = ?").run(nowIso, dueDate, loan.id);
         db.prepare("UPDATE library_books SET available_copies = ?, availability_status = ? WHERE id = ?").run(newAvail, newStatus, book.id);
-
-        createNotification({
-            userId: loan.user_id,
-            type: "library",
-            title: "Book Issued — Due Date Reminder",
-            message: `"${book.title}" has been issued. Return due date: ${dueDate}.`,
-            linkSection: "library"
-        });
     } else if (action === "return") {
         const newAvail = Math.min(book.total_copies, book.available_copies + 1);
         db.prepare("UPDATE book_loans SET status = 'Returned', returned_at = ? WHERE id = ?").run(nowIso, loan.id);

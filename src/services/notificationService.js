@@ -33,15 +33,26 @@ function normalizeStatus(row) {
     return row.is_read ? "read" : "unread";
 }
 
+export function isAllowedAlertNotification(category, type) {
+    return (
+        category === "notice" ||
+        type === "notice" ||
+        type === "challenge" ||
+        category === "quiz"
+    );
+}
+
 export function getNotificationSnapshot(userId) {
     const db = getDb();
-    // Exclude declined notifications permanently from active notification feed while preserving them in DB history
+    // Only Noticeboard notifications and Online Challenge alerts appear in the Notification Centre; exclude declined/cleared
     const rows = db
         .prepare(`
             SELECT id, category, entity_id, type, status, title, message, link_section, meta_json,
                    is_read, read_at, responded_at, created_at
             FROM notifications
-            WHERE user_id = ? AND COALESCE(status, 'unread') NOT IN ('declined', 'cleared')
+            WHERE user_id = ?
+              AND COALESCE(status, 'unread') NOT IN ('declined', 'cleared')
+              AND (category IN ('notice', 'quiz') OR type IN ('notice', 'challenge'))
             ORDER BY created_at DESC
             LIMIT 50
         `)
@@ -135,6 +146,9 @@ export function createNotification({
 }) {
     const db = getDb();
     const resolvedCat = category || mapCategoryFromType(type);
+    if (!isAllowedAlertNotification(resolvedCat, type)) {
+        return null;
+    }
     const resolvedStatus = status || (type === "challenge" && meta?.challengeId ? "pending" : "unread");
 
     // Prevent duplicate re-delivery for the same user + entity if already declined, or duplicate pending invitations
