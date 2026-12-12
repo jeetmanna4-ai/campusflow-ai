@@ -202,6 +202,121 @@ const SEEDED_PYQ_PAPERS = [
             { unit: "Unit 2", marks: "7 Marks", question: "Find Laplace transform of t*sin(at) and solve ODE using Laplace transforms.", answer: "Use L{t f(t)} = -d/ds F(s)." },
             { unit: "Unit 3", marks: "7 Marks", question: "Verify Gauss Divergence theorem for F = x^2 i + y^2 j + z^2 k over unit cube.", answer: "Evaluate triple integral of div(F) = 2(x+y+z) over [0,1]^3." }
         ]
+    },
+    {
+        id: "pyqpdf-cs501-2024",
+        branch: "CSE",
+        semester: "Semester 5",
+        subjectCode: "CS-501",
+        subjectName: "Theory of Computation",
+        examYear: 2024,
+        examSession: "Dec 2024",
+        title: "RGPV CS-501 Theory of Computation Question Paper (2024)",
+        sourceType: "RGPV Syllabus Pattern Practice PDF",
+        questions: [
+            { unit: "Unit 1", marks: "7 Marks", question: "Convert an NFA with epsilon-moves into an equivalent minimal DFA and prove language equivalence.", answer: "Compute epsilon-closure for each state subset, construct transition table, and minimize reachable states." },
+            { unit: "Unit 2", marks: "7 Marks", question: "State Pumping Lemma for regular languages and prove L = {a^p | p is prime} is not regular.", answer: "Assume regular with pumping length n; pump string into composite length exponent to derive contradiction." },
+            { unit: "Unit 3", marks: "7 Marks", question: "Convert a Context-Free Grammar (CFG) into Chomsky Normal Form (CNF) step by step.", answer: "Eliminate epsilon, unit, and useless productions, then factor terminals and chains > 2." },
+            { unit: "Unit 4", marks: "7 Marks", question: "Design a Pushdown Automaton (PDA) accepting L = {w c w^R | w in {a,b}*} and trace acceptance.", answer: "Push symbols before 'c', switch state on 'c', and pop matching symbols after 'c'." },
+            { unit: "Unit 5", marks: "7 Marks", question: "Design a Turing Machine accepting balanced strings {0^n 1^n | n >= 1} and discuss halting & decidability.", answer: "Mark matched 0 with X and 1 with Y iteratively until tape empties." }
+        ]
+    },
+    {
+        id: "pyqpdf-cs404-2024",
+        branch: "CSE",
+        semester: "Semester 4",
+        subjectCode: "CS-404",
+        subjectName: "Computer Organization & Architecture",
+        examYear: 2024,
+        examSession: "May 2024",
+        title: "RGPV CS-404 Computer Organization & Architecture Paper (2024)",
+        sourceType: "RGPV Syllabus Pattern Practice PDF",
+        questions: [
+            { unit: "Unit 1", marks: "7 Marks", question: "Explain IEEE 754 single-precision floating-point representation with sign, exponent bias 127, and mantissa.", answer: "Show normalization (-1)^S * 1.M * 2^(E-127) cleanly with an example." },
+            { unit: "Unit 2", marks: "7 Marks", question: "Compare hardwired vs microprogrammed control units and explain Booth's multiplication algorithm.", answer: "Booth encodes signed binary strings cleanly via bit-pair recoding." },
+            { unit: "Unit 3", marks: "7 Marks", question: "Design a 4-way set-associative cache mapping scheme and calculate tag, index, and offset bits.", answer: "Split physical address into Tag | Set Index | Block Offset." },
+            { unit: "Unit 4", marks: "7 Marks", question: "Explain 5-stage instruction pipelining and hazards (structural, data, control) with forwarding.", answer: "IF -> ID -> EX -> MEM -> WB with operand bypassing and branch prediction." }
+        ]
+    },
+    {
+        id: "pyqpdf-cs601-2023",
+        branch: "CSE",
+        semester: "Semester 6",
+        subjectCode: "CS-601",
+        subjectName: "Machine Learning",
+        examYear: 2023,
+        examSession: "Dec 2023",
+        title: "RGPV CS-601 Machine Learning Question Paper (2023)",
+        sourceType: "RGPV Syllabus Pattern Practice PDF",
+        questions: [
+            { unit: "Unit 1", marks: "7 Marks", question: "Differentiate supervised, unsupervised, and reinforcement learning with gradient descent derivation.", answer: "Update weights w := w - alpha * grad(J(w)) cleanly." },
+            { unit: "Unit 2", marks: "7 Marks", question: "Explain Naive Bayes classifier with Laplace smoothing on a text classification example.", answer: "Apply Bayes rule with conditional feature independence assumption." },
+            { unit: "Unit 3", marks: "7 Marks", question: "Explain Random Forest bagging vs AdaBoost boosting and evaluate Confusion Matrix metrics (Precision, Recall, F1).", answer: "Bagging reduces variance via parallel trees; boosting reduces bias sequentially." }
+        ]
+    },
+    {
+        id: "pyqpdf-bt101-2024",
+        branch: "All First Year",
+        semester: "Semester 1",
+        subjectCode: "BT-101",
+        subjectName: "Engineering Chemistry",
+        examYear: 2024,
+        examSession: "Dec 2024",
+        title: "RGPV BT-101 Engineering Chemistry Question Paper (2024)",
+        sourceType: "RGPV Syllabus Pattern Practice PDF",
+        questions: [
+            { unit: "Unit 1", marks: "7 Marks", question: "Explain EDTA complexometric titration method for determining temporary and permanent water hardness.", answer: "Use EBT indicator at pH 10 buffer; express hardness in ppm CaCO3 equivalents." },
+            { unit: "Unit 2", marks: "7 Marks", question: "Explain boiler troubles (scale, sludge, priming, foaming) and Zeolite/Ion-exchange softening process.", answer: "Ion-exchange removes both cations and anions via H+ and OH- resins." },
+            { unit: "Unit 3", marks: "7 Marks", question: "Describe electrochemical corrosion mechanism and cathodic protection techniques.", answer: "Sacrificial anode (Mg/Zn) and impressed current systems." }
+        ]
+    },
+    {
+        id: "pyqpdf-bt201-2023",
+        branch: "All First Year",
+        semester: "Semester 2",
+        subjectCode: "BT-201",
+        subjectName: "Engineering Physics",
+        examYear: 2023,
+        examSession: "Jun 2023",
+        title: "RGPV BT-201 Engineering Physics Question Paper (2023)",
+        sourceType: "RGPV Syllabus Pattern Practice PDF",
+        questions: [
+            { unit: "Unit 1", marks: "7 Marks", question: "Derive expression for Newton's rings diameters in reflected light and determination of wavelength.", answer: "D_n^2 = 4 n lambda R for dark rings in air film." },
+            { unit: "Unit 2", marks: "7 Marks", question: "Explain population inversion, stimulated emission, and working of He-Ne Laser with energy level diagram.", answer: "Helium atoms pump Neon atoms to metastable 3s/2s levels via resonant transfer." },
+            { unit: "Unit 3", marks: "7 Marks", question: "Derive Acceptance Angle and Numerical Aperture (NA) of a step-index optical fiber.", answer: "NA = sqrt(n1^2 - n2^2) = sin(theta_a)." }
+        ]
+    },
+    {
+        id: "pyqpdf-bt104-2023",
+        branch: "All First Year",
+        semester: "Semester 1",
+        subjectCode: "BT-104",
+        subjectName: "Basic Electrical & Electronics Engineering",
+        examYear: 2023,
+        examSession: "Dec 2023",
+        title: "RGPV BT-104 Basic Electrical & Electronics Paper (2023)",
+        sourceType: "RGPV Syllabus Pattern Practice PDF",
+        questions: [
+            { unit: "Unit 1", marks: "7 Marks", question: "State and prove Thevenin's theorem and find current in a load resistor across terminals A-B.", answer: "Find open-circuit V_th and short-source equivalent R_th." },
+            { unit: "Unit 2", marks: "7 Marks", question: "Derive relation between line and phase voltages/currents in balanced 3-phase Star and Delta connections.", answer: "Star: V_L = sqrt(3)*V_ph; Delta: I_L = sqrt(3)*I_ph." },
+            { unit: "Unit 3", marks: "7 Marks", question: "Simplify boolean expression F(A,B,C,D) = Sum m(0,1,2,5,8,9,10) using K-Map and realize using NAND gates.", answer: "Minimize quads and pairs cleanly." }
+        ]
+    },
+    {
+        id: "pyqpdf-bt205-2022",
+        branch: "All First Year",
+        semester: "Semester 2",
+        subjectCode: "BT-205",
+        subjectName: "Basic Computer Engineering",
+        examYear: 2022,
+        examSession: "Jun 2022",
+        title: "RGPV BT-205 Basic Computer Engineering Paper (2022)",
+        sourceType: "RGPV Syllabus Pattern Practice PDF",
+        questions: [
+            { unit: "Unit 1", marks: "7 Marks", question: "Explain memory hierarchy (Registers, Cache, RAM, Secondary) and Von Neumann architecture.", answer: "Contrast speed, cost per bit, and capacity across hierarchy tiers." },
+            { unit: "Unit 2", marks: "7 Marks", question: "Explain Object-Oriented Programming concepts: encapsulation, inheritance, polymorphism, abstraction in C++.", answer: "Provide concise C++ class example with virtual function overriding." },
+            { unit: "Unit 3", marks: "7 Marks", question: "Describe DBMS vs File System advantages and TCP/IP vs OSI layer responsibilities.", answer: "DBMS enforces ACID, schema constraints, and concurrent transactions." }
+        ]
     }
 ];
 

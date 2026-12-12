@@ -23,7 +23,7 @@ export function mapCategoryFromType(type) {
 
 function normalizeStatus(row) {
     const raw = row.status;
-    if (raw === "accepted" || raw === "declined" || raw === "pending" || raw === "read") {
+    if (raw === "accepted" || raw === "declined" || raw === "cleared" || raw === "pending" || raw === "read") {
         return raw;
     }
     const meta = safeJsonParse(row.meta_json, {});
@@ -41,7 +41,7 @@ export function getNotificationSnapshot(userId) {
             SELECT id, category, entity_id, type, status, title, message, link_section, meta_json,
                    is_read, read_at, responded_at, created_at
             FROM notifications
-            WHERE user_id = ? AND COALESCE(status, 'unread') != 'declined'
+            WHERE user_id = ? AND COALESCE(status, 'unread') NOT IN ('declined', 'cleared')
             ORDER BY created_at DESC
             LIMIT 50
         `)
@@ -207,7 +207,7 @@ export function markNotificationRead(userId, notificationId) {
             SET is_read = 1,
                 read_at = ?,
                 status = CASE WHEN status IN ('unread', 'pending') THEN 'read' ELSE status END
-            WHERE user_id = ? AND status != 'declined' AND is_read = 0
+            WHERE user_id = ? AND status NOT IN ('declined', 'cleared') AND is_read = 0
         `).run(now, userId);
     } else {
         db.prepare(`
@@ -215,9 +215,25 @@ export function markNotificationRead(userId, notificationId) {
             SET is_read = 1,
                 read_at = ?,
                 status = CASE WHEN status IN ('unread', 'pending') THEN 'read' ELSE status END
-            WHERE id = ? AND user_id = ? AND status != 'declined' AND is_read = 0
+            WHERE id = ? AND user_id = ? AND status NOT IN ('declined', 'cleared') AND is_read = 0
         `).run(now, notificationId, userId);
     }
+
+    emitNotificationUpdate(userId);
+    return getNotificationSnapshot(userId);
+}
+
+export function clearAllNotifications(userId) {
+    const db = getDb();
+    const now = new Date().toISOString();
+    db.prepare(`
+        UPDATE notifications
+        SET status = 'cleared',
+            is_read = 1,
+            read_at = COALESCE(read_at, ?),
+            responded_at = COALESCE(responded_at, ?)
+        WHERE user_id = ? AND COALESCE(status, 'unread') NOT IN ('declined', 'cleared')
+    `).run(now, now, userId);
 
     emitNotificationUpdate(userId);
     return getNotificationSnapshot(userId);
@@ -251,7 +267,7 @@ export function markEntityNotificationsRead(userId, { category, entityId = null 
             SET is_read = 1,
                 read_at = ?,
                 status = CASE WHEN status IN ('unread', 'pending') THEN 'read' ELSE status END
-            WHERE user_id = ? AND category = ? AND status != 'declined' AND is_read = 0 AND (entity_id = ? OR entity_id IS NULL)
+            WHERE user_id = ? AND category = ? AND status NOT IN ('declined', 'cleared') AND is_read = 0 AND (entity_id = ? OR entity_id IS NULL)
         `).run(now, userId, category, entityId);
     } else if (category) {
         db.prepare(`
@@ -259,7 +275,7 @@ export function markEntityNotificationsRead(userId, { category, entityId = null 
             SET is_read = 1,
                 read_at = ?,
                 status = CASE WHEN status IN ('unread', 'pending') THEN 'read' ELSE status END
-            WHERE user_id = ? AND category = ? AND status != 'declined' AND is_read = 0
+            WHERE user_id = ? AND category = ? AND status NOT IN ('declined', 'cleared') AND is_read = 0
         `).run(now, userId, category);
     }
 

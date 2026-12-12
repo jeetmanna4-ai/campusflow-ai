@@ -438,7 +438,9 @@ document.getElementById("memoryNoteForm")?.addEventListener("submit", (e) => {
 
 function renderNotifications() {
     const badge = document.getElementById("notifUnreadBadge");
-    const visibleNotifications = (state.notifications || []).filter((n) => n.status !== "declined");
+    const visibleNotifications = (state.notifications || []).filter(
+        (n) => n.status !== "declined" && n.status !== "cleared"
+    );
     const unread = visibleNotifications.filter((n) => !n.is_read).length;
     badge.textContent = String(unread);
     badge.hidden = unread === 0;
@@ -448,8 +450,12 @@ function renderNotifications() {
     drop.innerHTML = "";
 
     const head = el("div", "");
-    head.style.cssText = "display:flex; justify-content:space-between; align-items:center; padding:4px 6px 8px; border-bottom:1px solid var(--border-soft);";
+    head.style.cssText = "display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; padding:4px 6px 8px; border-bottom:1px solid var(--border-soft);";
     head.appendChild(el("strong", "", `Notification Centre (${unread} unread)`));
+
+    const headActions = el("div", "");
+    headActions.style.cssText = "display:flex; gap:6px; align-items:center; flex-wrap:wrap;";
+
     const readAllBtn = el("button", "btn btn-ghost btn-sm", "Mark all read");
     readAllBtn.disabled = unread === 0;
     readAllBtn.addEventListener("click", async () => {
@@ -466,7 +472,27 @@ function renderNotifications() {
             readAllBtn.textContent = "Mark all read";
         }
     });
-    head.appendChild(readAllBtn);
+    headActions.appendChild(readAllBtn);
+
+    const clearAllBtn = el("button", "btn btn-danger btn-sm", "Clear All");
+    clearAllBtn.disabled = visibleNotifications.length === 0;
+    clearAllBtn.addEventListener("click", async (e) => {
+        e.stopPropagation();
+        clearAllBtn.disabled = true;
+        clearAllBtn.textContent = "Clearing...";
+        try {
+            const res = await apiRequest("/api/campus/notifications", { method: "DELETE" });
+            applyNotificationSnapshot(res);
+            showToast("All notifications cleared.");
+        } catch (err) {
+            showToast(err.message || "Failed to clear notifications.", "error");
+            clearAllBtn.disabled = false;
+            clearAllBtn.textContent = "Clear All";
+        }
+    });
+    headActions.appendChild(clearAllBtn);
+
+    head.appendChild(headActions);
     drop.appendChild(head);
 
     if (!visibleNotifications.length) {

@@ -5,6 +5,7 @@ import { getDb } from "../db/database.js";
 import { requireAuthApi, requireRoles } from "../middleware/auth.js";
 import { logAudit } from "../services/auditService.js";
 import {
+    clearAllNotifications,
     getNotificationSnapshot,
     markEntityNotificationsRead,
     markInformationalNotificationsSeen,
@@ -357,6 +358,16 @@ router.post("/notifications/mark-seen", (req, res) => {
 router.post("/notifications/:id/read", (req, res) => {
     const snapshot = markNotificationRead(req.user.id, req.params.id);
     res.json({ success: true, ...snapshot });
+});
+
+router.delete("/notifications", (req, res) => {
+    const snapshot = clearAllNotifications(req.user.id);
+    return res.json({ success: true, message: "All notifications cleared.", ...snapshot });
+});
+
+router.post("/notifications/clear-all", (req, res) => {
+    const snapshot = clearAllNotifications(req.user.id);
+    return res.json({ success: true, message: "All notifications cleared.", ...snapshot });
 });
 
 router.post("/notifications/:id/respond", (req, res) => {

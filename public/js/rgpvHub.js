@@ -59,9 +59,34 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
         }
     }
 
+    function switchPyqViewMode(mode = "pdfs") {
+        const pdfPane = document.getElementById("pyqPdfPane");
+        const qaPane = document.getElementById("pyqQaPane");
+        const pdfBtn = document.getElementById("pyqModePdfBtn");
+        const qaBtn = document.getElementById("pyqModeQaBtn");
+        const showPdf = mode === "pdfs";
+        if (pdfPane) pdfPane.hidden = !showPdf;
+        if (qaPane) qaPane.hidden = showPdf;
+        if (pdfBtn) pdfBtn.className = `btn btn-sm ${showPdf ? "btn-primary" : "btn-secondary"}`;
+        if (qaBtn) qaBtn.className = `btn btn-sm ${showPdf ? "btn-secondary" : "btn-primary"}`;
+    }
+
+    function setPdfViewerPane(mode = "read") {
+        const readBtn = document.getElementById("pyqPdfModeReadBtn");
+        const nativeBtn = document.getElementById("pyqPdfModeNativeBtn");
+        const readBody = document.getElementById("pyqPdfReadableBody");
+        const frame = document.getElementById("pyqPdfViewerFrame");
+        const isRead = mode === "read";
+        if (readBody) readBody.hidden = !isRead;
+        if (frame) frame.hidden = isRead;
+        if (readBtn) readBtn.className = `btn btn-sm ${isRead ? "btn-primary" : "btn-secondary"}`;
+        if (nativeBtn) nativeBtn.className = `btn btn-sm ${isRead ? "btn-secondary" : "btn-primary"}`;
+    }
+
     function openPdfViewerModal(pdf) {
         const modal = document.getElementById("pyqPdfViewerModal");
         const frame = document.getElementById("pyqPdfViewerFrame");
+        const readBody = document.getElementById("pyqPdfReadableBody");
         const dlBtn = document.getElementById("pyqPdfModalDownloadBtn");
         const titleEl = document.getElementById("pyqPdfModalTitle");
         const yearPill = document.getElementById("pyqPdfModalYearPill");
@@ -76,6 +101,45 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
         }
         if (titleEl) titleEl.textContent = pdf.title || `${pdf.subject_code} ${pdf.subject_name}`;
         if (yearPill) yearPill.textContent = `Exam Year: ${pdf.exam_year} (${pdf.exam_session})`;
+
+        const questions = Array.isArray(pdf.questions) ? pdf.questions : [];
+        if (readBody) {
+            readBody.innerHTML = "";
+            const headerBox = el("div", "alert alert-info");
+            headerBox.innerHTML = `<strong>RGPV Question Paper (${pdf.exam_year} • ${pdf.exam_session})</strong><br>${pdf.subject_code} — ${pdf.subject_name} | Branch: ${pdf.branch} | ${pdf.semester} | Time: 3 Hours | Max Marks: 70`;
+            readBody.appendChild(headerBox);
+
+            if (!questions.length) {
+                const info = el("div", "empty-state", "This is an uploaded PDF document. Click 'Native PDF View' above or 'Download PDF' to read all pages.");
+                readBody.appendChild(info);
+            } else {
+                questions.forEach((q, idx) => {
+                    const qCard = el("div", "pyq-qa-item");
+                    const qTop = el("div", "");
+                    qTop.style.cssText = "display:flex; justify-content:space-between; align-items:flex-start; gap:8px;";
+                    qTop.appendChild(el("strong", "", `Q.${idx + 1} ${q.question}`));
+                    qTop.appendChild(el("span", "pill pill-sky", `${q.unit || `Unit ${(idx % 5) + 1}`} • ${q.marks || "7 Marks"}`));
+                    qCard.appendChild(qTop);
+
+                    if (q.answer) {
+                        const ansToggle = el("button", "btn btn-ghost btn-sm", "Show Model Answer");
+                        ansToggle.type = "button";
+                        ansToggle.style.marginTop = "6px";
+                        const ansDiv = el("div", "pyq-answer-panel", q.answer);
+                        ansDiv.hidden = true;
+                        ansToggle.addEventListener("click", () => {
+                            ansDiv.hidden = !ansDiv.hidden;
+                            ansToggle.textContent = ansDiv.hidden ? "Show Model Answer" : "Hide Model Answer";
+                        });
+                        qCard.appendChild(ansToggle);
+                        qCard.appendChild(ansDiv);
+                    }
+                    readBody.appendChild(qCard);
+                });
+            }
+        }
+
+        setPdfViewerPane(questions.length > 0 ? "read" : "native");
         modal.hidden = false;
     }
 
@@ -126,7 +190,7 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
                 const actions = el("div", "");
                 actions.style.cssText = "display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; padding-top:6px;";
 
-                const viewBtn = el("button", "btn btn-primary btn-sm", "View PDF");
+                const viewBtn = el("button", "btn btn-primary btn-sm", "Open & Read PDF");
                 viewBtn.type = "button";
                 viewBtn.addEventListener("click", () => openPdfViewerModal(p));
                 actions.appendChild(viewBtn);
@@ -514,6 +578,11 @@ export function initRgpvHub({ getUser, el, showToast, onNoticesUpdated }) {
             btn.textContent = "Upload PYQ PDF to Archive";
         }
     });
+
+    document.getElementById("pyqModePdfBtn")?.addEventListener("click", () => switchPyqViewMode("pdfs"));
+    document.getElementById("pyqModeQaBtn")?.addEventListener("click", () => switchPyqViewMode("qa"));
+    document.getElementById("pyqPdfModeReadBtn")?.addEventListener("click", () => setPdfViewerPane("read"));
+    document.getElementById("pyqPdfModeNativeBtn")?.addEventListener("click", () => setPdfViewerPane("native"));
 
     document.getElementById("closePyqPdfModalBtn")?.addEventListener("click", () => {
         const m = document.getElementById("pyqPdfViewerModal");
