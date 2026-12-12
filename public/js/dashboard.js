@@ -365,17 +365,6 @@ async function loadOverview() {
             }
 
             renderSavedMemoryNotes();
-
-            const savedSec = mem.activeSection;
-            const allowedSections = ["overview", "rooms", "location", "canteen", "timetable", "library", "notices", "pyqs", "community", "quizzes", "clubs", "placement", "news", "faculty", "profile", "admin"];
-            if (
-                savedSec &&
-                savedSec !== "overview" &&
-                allowedSections.includes(savedSec) &&
-                (savedSec !== "admin" || ["admin", "faculty", "librarian"].includes(role))
-            ) {
-                switchSection(savedSec);
-            }
         } else {
             renderSavedMemoryNotes();
         }
@@ -3381,24 +3370,25 @@ gInput.addEventListener("input", () => {
         const res = await apiRequest(`/api/campus/search?q=${encodeURIComponent(q)}`);
         gDrop.innerHTML = "";
         const sections = [
-            ["rooms", "Rooms & Blocks", "rooms", "name"],
-            ["books", "Library Books", "library", "title"],
-            ["notices", "Notices", "notices", "title"],
-            ["posts", "Community", "community", "title"],
-            ["clubs", "Clubs", "clubs", "name"],
-            ["faculty", "Faculty Details", "faculty", "full_name"]
+            ["rooms", "Rooms & Blocks", "rooms", (i) => `${i.name} (${i.block})`],
+            ["books", "Library Books", "library", (i) => `${i.title} — ${i.subject}`],
+            ["pyqs", "RGPV & Exam PYQs", "pyqs", (i) => `${i.subject_name} (${i.subject_code}, ${i.branch})`],
+            ["notices", "Notices", "notices", (i) => `[${i.institution}] ${i.title}`],
+            ["posts", "Community", "community", (i) => `${i.title} (${i.group_scope})`],
+            ["clubs", "Clubs", "clubs", (i) => `${i.name} — ${i.category}`],
+            ["faculty", "Faculty Details", "faculty", (i) => `${i.full_name} (${i.department})`]
         ];
         let count = 0;
-        sections.forEach(([key, label, target, titleField]) => {
-            const list = res.results[key] || [];
+        sections.forEach(([key, label, target, formatLabel]) => {
+            const list = res.results?.[key] || [];
             if (!list.length) return;
             count += list.length;
             const grp = el("div", "", label);
             grp.style.cssText = "font-size:0.72rem; font-weight:800; color:var(--sky-600); padding:6px 8px 2px;";
             gDrop.appendChild(grp);
             list.forEach((item) => {
-                const btn = el("button", "btn btn-ghost btn-sm", item[titleField]);
-                btn.style.cssText = "width:100%; justify-content:flex-start; margin-top:2px;";
+                const btn = el("button", "btn btn-ghost btn-sm", formatLabel(item));
+                btn.style.cssText = "width:100%; justify-content:flex-start; text-align:left; margin-top:2px;";
                 btn.addEventListener("click", () => {
                     gDrop.hidden = true;
                     gInput.value = "";
@@ -3407,7 +3397,47 @@ gInput.addEventListener("input", () => {
                 gDrop.appendChild(btn);
             });
         });
-        if (!count) gDrop.appendChild(el("div", "empty-state", `No matches for "${q}".`));
+
+        const sug = res.suggestions || {};
+        const sugGroups = [
+            ["clubs", "Related Club", "clubs", (i) => `${i.name} (${i.category})`],
+            ["books", "Related Book", "library", (i) => `${i.title} — ${i.subject}`],
+            ["pyqs", "Related RGPV PYQ", "pyqs", (i) => `${i.subject_name} (${i.branch}, ${i.semester})`],
+            ["rooms", "Related Block/Room", "rooms", (i) => `${i.name} (${i.block})`],
+            ["notices", "Related Notice", "notices", (i) => `[${i.institution}] ${i.title}`],
+            ["posts", "Related Community", "community", (i) => i.title]
+        ];
+        const suggestionRows = [];
+        sugGroups.forEach(([key, badge, target, formatLabel]) => {
+            (sug[key] || []).forEach((item) => {
+                suggestionRows.push({ badge, target, text: formatLabel(item) });
+            });
+        });
+
+        if (suggestionRows.length) {
+            const sugTitle = el(
+                "div",
+                "",
+                count === 0
+                    ? `No exact match for "${q}" — Suggested related clubs, books & resources:`
+                    : `Suggested related clubs, books & resources for "${q}":`
+            );
+            sugTitle.style.cssText = "font-size:0.74rem; font-weight:800; color:var(--amber-600, #d97706); padding:8px 8px 4px; border-top:1px solid var(--border-soft); margin-top:4px;";
+            gDrop.appendChild(sugTitle);
+
+            suggestionRows.forEach(({ badge, target, text }) => {
+                const btn = el("button", "btn btn-ghost btn-sm", `[${badge}] ${text}`);
+                btn.style.cssText = "width:100%; justify-content:flex-start; text-align:left; margin-top:2px;";
+                btn.addEventListener("click", () => {
+                    gDrop.hidden = true;
+                    gInput.value = "";
+                    switchSection(target);
+                });
+                gDrop.appendChild(btn);
+            });
+        } else if (!count) {
+            gDrop.appendChild(el("div", "empty-state", `No matches for "${q}".`));
+        }
         gDrop.hidden = false;
     }, 180);
 });
@@ -3431,6 +3461,7 @@ window.addEventListener("pagehide", () => {
 });
 
 document.getElementById("logoutBtn").addEventListener("click", async () => {
+    saveAccountMemory({ activeSection: "overview" });
     await flushAllPendingSaves();
     notifEventSource?.close();
     notifEventSource = null;

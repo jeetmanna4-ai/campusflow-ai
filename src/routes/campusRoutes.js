@@ -114,40 +114,201 @@ router.get("/overview", (req, res) => {
     });
 });
 
+const SEARCH_SYNONYM_MAP = {
+    rgbg: ["rgpv", "exam", "pyq", "scheme", "syllabus", "university", "btech"],
+    rgpv: ["rgpv", "exam", "pyq", "scheme", "syllabus", "semester", "notice"],
+    ncert: ["physics", "chemistry", "mathematics", "math", "basic", "fundamentals", "engineering", "book"],
+    math: ["mathematics", "calculus", "linear", "discrete", "probability", "bt-102", "bt-202"],
+    maths: ["mathematics", "calculus", "linear", "discrete", "bt-102", "bt-202"],
+    physics: ["applied physics", "physics", "optics", "quantum", "mechanics"],
+    chem: ["chemistry", "engineering chemistry", "organic", "polymers"],
+    code: ["coding", "programming", "dsa", "algorithms", "c++", "java", "python", "codeforge"],
+    coding: ["codeforge", "dsa", "algorithms", "programming", "python", "java", "c++"],
+    dsa: ["data structures", "algorithms", "codeforge", "coding", "cs-303", "cs-402"],
+    ai: ["artificial intelligence", "machine learning", "neuralcraft", "python", "deep learning", "aiml"],
+    ml: ["machine learning", "artificial intelligence", "neuralcraft", "python", "data science"],
+    robot: ["robotics", "autonomous", "iot", "electronics", "esp32", "ece"],
+    iot: ["robotics", "electronics", "voltspark", "embedded", "ece", "sensor"],
+    cyber: ["cybersecurity", "cybershield", "security", "ctf", "networking", "linux"],
+    hack: ["cybersecurity", "cybershield", "security", "ctf", "ethical hacking"],
+    web: ["web", "html", "css", "javascript", "react", "pixelforge", "design"],
+    ui: ["design", "pixelforge", "ui/ux", "figma", "frontend"],
+    ux: ["design", "pixelforge", "ui/ux", "figma"],
+    music: ["cultural", "aarohan", "dance", "singing", "auditorium"],
+    dance: ["cultural", "aarohan", "music", "auditorium"],
+    photo: ["photography", "lenscraft", "filmmaking", "media"],
+    sport: ["sports", "apex", "cricket", "football", "badminton", "ground"],
+    game: ["gaming", "esports", "nexus", "gamedev", "unity", "chess"],
+    startup: ["e-cell", "innovation", "entrepreneurship", "pitch", "placement"],
+    job: ["placement", "training", "t&p", "career", "e-cell", "interview"],
+    placement: ["placement", "training", "t&p", "e-cell", "career", "interview"],
+    debate: ["literary", "voxpop", "mun", "speaking", "writing"],
+    social: ["nss", "sevaconnect", "volunteer", "community"],
+    block: ["block", "cse", "it", "ece", "mechanical", "civil", "academic", "library", "hostel"],
+    room: ["classroom", "lab", "auditorium", "seminar", "hall", "library", "block"],
+    food: ["canteen", "cafeteria", "food court", "mess", "hostel"],
+    canteen: ["cafeteria", "food court", "canteen", "snacks", "lunch"]
+};
+
+function expandQueryTokens(q) {
+    const rawTokens = String(q || "")
+        .toLowerCase()
+        .split(/[^a-z0-9]+/)
+        .filter((t) => t.length >= 2);
+    const expanded = new Set(rawTokens);
+    for (const tok of rawTokens) {
+        for (const [key, syns] of Object.entries(SEARCH_SYNONYM_MAP)) {
+            if (tok === key || tok.includes(key) || key.includes(tok)) {
+                syns.forEach((s) => expanded.add(s));
+            }
+        }
+    }
+    return [...expanded];
+}
+
+function scoreTextMatch(haystack, rawQuery, tokens, userDept = "") {
+    const text = String(haystack || "").toLowerCase();
+    if (!text) return 0;
+    let score = 0;
+    const ql = rawQuery.toLowerCase();
+    if (ql && text.includes(ql)) score += 10;
+    for (const tok of tokens) {
+        if (text.includes(tok)) score += tok.length >= 4 ? 4 : 2;
+    }
+    if (userDept && text.includes(String(userDept).toLowerCase())) {
+        score += 1;
+    }
+    return score;
+}
+
+function pickRelated(rows, existingIds, toText, rawQuery, tokens, userDept, limit = 3) {
+    return rows
+        .filter((r) => !existingIds.has(r.id))
+        .map((r) => ({ row: r, score: scoreTextMatch(toText(r), rawQuery, tokens, userDept) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, limit)
+        .filter((x, idx) => x.score > 0 || idx === 0)
+        .map((x) => x.row);
+}
+
 router.get("/search", (req, res) => {
     const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
     if (!q) {
         return res.json({
             success: true,
-            results: { rooms: [], notices: [], books: [], posts: [], clubs: [], faculty: [] }
+            results: { rooms: [], notices: [], books: [], posts: [], clubs: [], faculty: [], pyqs: [] },
+            suggestions: { clubs: [], books: [], rooms: [], notices: [], posts: [], pyqs: [] }
         });
     }
 
     const db = getDb();
     const like = `%${q}%`;
+    const userDept = req.user?.department || "";
+    const tokens = expandQueryTokens(q);
 
     const rooms = db
-        .prepare("SELECT id, code, name, block, floor, status FROM campus_rooms WHERE code LIKE ? OR name LIKE ? OR block LIKE ? LIMIT 5")
-        .all(like, like, like);
+        .prepare("SELECT id, code, name, block, floor, room_type, department, status FROM campus_rooms WHERE code LIKE ? OR name LIKE ? OR block LIKE ? OR department LIKE ? OR room_type LIKE ? LIMIT 5")
+        .all(like, like, like, like, like);
     const notices = db
-        .prepare("SELECT id, title, category, institution, published_date FROM notices WHERE title LIKE ? OR body LIKE ? OR category LIKE ? OR institution LIKE ? LIMIT 5")
-        .all(like, like, like, like);
+        .prepare("SELECT id, title, category, institution, department, published_date FROM notices WHERE title LIKE ? OR body LIKE ? OR category LIKE ? OR institution LIKE ? OR department LIKE ? LIMIT 5")
+        .all(like, like, like, like, like);
     const books = db
-        .prepare("SELECT id, book_code, title, author, subject, shelf_no, rack_no FROM library_books WHERE title LIKE ? OR author LIKE ? OR subject LIKE ? OR book_code LIKE ? LIMIT 5")
-        .all(like, like, like, like);
+        .prepare("SELECT id, book_code, title, author, subject, branch, shelf_no, rack_no FROM library_books WHERE title LIKE ? OR author LIKE ? OR subject LIKE ? OR branch LIKE ? OR book_code LIKE ? LIMIT 5")
+        .all(like, like, like, like, like);
     const posts = db
-        .prepare("SELECT id, title, post_type, group_scope, branch FROM community_posts WHERE is_hidden = 0 AND (title LIKE ? OR body LIKE ?) LIMIT 5")
-        .all(like, like);
+        .prepare("SELECT id, title, post_type, group_scope, branch, subject FROM community_posts WHERE is_hidden = 0 AND (title LIKE ? OR body LIKE ? OR subject LIKE ? OR branch LIKE ?) LIMIT 5")
+        .all(like, like, like, like);
     const clubs = db
-        .prepare("SELECT id, name, category FROM clubs WHERE name LIKE ? OR description LIKE ? LIMIT 5")
-        .all(like, like);
+        .prepare("SELECT id, name, category, description FROM clubs WHERE name LIKE ? OR category LIKE ? OR description LIKE ? OR objectives LIKE ? OR activities LIKE ? LIMIT 5")
+        .all(like, like, like, like, like);
     const faculty = db
-        .prepare("SELECT id, full_name, designation, department FROM faculty_directory WHERE full_name LIKE ? OR department LIKE ? OR subjects_json LIKE ? LIMIT 5")
-        .all(like, like, like);
+        .prepare("SELECT id, full_name, designation, department, branch FROM faculty_directory WHERE full_name LIKE ? OR department LIKE ? OR branch LIKE ? OR subjects_json LIKE ? OR expertise LIKE ? LIMIT 5")
+        .all(like, like, like, like, like);
+    const pyqs = db
+        .prepare("SELECT id, branch, semester, subject_code, subject_name, exam_sessions FROM rgpv_pyqs WHERE branch LIKE ? OR semester LIKE ? OR subject_code LIKE ? OR subject_name LIKE ? OR unit_topics_json LIKE ? LIMIT 5")
+        .all(like, like, like, like, like);
+
+    const totalExact = rooms.length + notices.length + books.length + posts.length + clubs.length + faculty.length + pyqs.length;
+    const suggestions = { clubs: [], books: [], rooms: [], notices: [], posts: [], pyqs: [] };
+
+    if (clubs.length === 0 || totalExact < 3) {
+        const allClubs = db.prepare("SELECT id, name, category, description, objectives, activities FROM clubs").all();
+        suggestions.clubs = pickRelated(
+            allClubs,
+            new Set(clubs.map((c) => c.id)),
+            (c) => `${c.name} ${c.category} ${c.description} ${c.objectives} ${c.activities}`,
+            q,
+            tokens,
+            userDept,
+            clubs.length === 0 ? 3 : 2
+        );
+    }
+
+    if (books.length === 0 || totalExact < 3) {
+        const allBooks = db.prepare("SELECT id, book_code, title, author, subject, branch, shelf_no, rack_no FROM library_books").all();
+        suggestions.books = pickRelated(
+            allBooks,
+            new Set(books.map((b) => b.id)),
+            (b) => `${b.title} ${b.author} ${b.subject} ${b.branch} ${b.book_code}`,
+            q,
+            tokens,
+            userDept,
+            books.length === 0 ? 3 : 2
+        );
+    }
+
+    if (totalExact === 0 || (pyqs.length === 0 && tokens.some((t) => ["rgpv", "exam", "pyq", "syllabus", "scheme", "paper", "semester"].includes(t)))) {
+        const allPyqs = db.prepare("SELECT id, branch, semester, subject_code, subject_name, exam_sessions, unit_topics_json FROM rgpv_pyqs LIMIT 60").all();
+        suggestions.pyqs = pickRelated(
+            allPyqs,
+            new Set(pyqs.map((p) => p.id)),
+            (p) => `rgpv pyq ${p.branch} ${p.semester} ${p.subject_code} ${p.subject_name} ${p.unit_topics_json}`,
+            q,
+            tokens,
+            userDept,
+            2
+        );
+    }
+
+    if (totalExact === 0) {
+        const allRooms = db.prepare("SELECT id, code, name, block, floor, room_type, department, status FROM campus_rooms LIMIT 60").all();
+        const allNotices = db.prepare("SELECT id, title, category, institution, department, body FROM notices LIMIT 30").all();
+        const allPosts = db.prepare("SELECT id, title, post_type, group_scope, branch, subject, body FROM community_posts WHERE is_hidden = 0 LIMIT 30").all();
+
+        suggestions.rooms = pickRelated(
+            allRooms,
+            new Set(rooms.map((r) => r.id)),
+            (r) => `${r.code} ${r.name} ${r.block} ${r.room_type} ${r.department}`,
+            q,
+            tokens,
+            userDept,
+            2
+        );
+        suggestions.notices = pickRelated(
+            allNotices,
+            new Set(notices.map((n) => n.id)),
+            (n) => `${n.title} ${n.category} ${n.institution} ${n.department} ${n.body}`,
+            q,
+            tokens,
+            userDept,
+            2
+        );
+        suggestions.posts = pickRelated(
+            allPosts,
+            new Set(posts.map((p) => p.id)),
+            (p) => `${p.title} ${p.subject} ${p.branch} ${p.group_scope} ${p.body}`,
+            q,
+            tokens,
+            userDept,
+            2
+        );
+    }
 
     res.json({
         success: true,
-        results: { rooms, notices, books, posts, clubs, faculty }
+        query: q,
+        results: { rooms, notices, books, posts, clubs, faculty, pyqs },
+        suggestions
     });
 });
 
