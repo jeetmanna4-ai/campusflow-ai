@@ -5,9 +5,9 @@ import os from "os";
 import path from "path";
 import { fileURLToPath } from "url";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const candidateRoot = path.resolve(__dirname, "../..");
+const envFilePath = fileURLToPath(import.meta.url);
+const envDirPath = path.dirname(envFilePath);
+const candidateRoot = path.resolve(envDirPath, "../..");
 const ROOT_DIR = fs.existsSync(path.join(candidateRoot, "public"))
     ? candidateRoot
     : process.cwd();
