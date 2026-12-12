@@ -180,6 +180,7 @@ document.querySelectorAll("[data-jump]").forEach((b) => {
 // ---------- Overview & Unread Notification Badges ----------
 
 let notifEventSource = null;
+let lastNotifSignature = "";
 
 function updateNavBadges(unreadByCategory = {}) {
     const map = [
@@ -201,6 +202,14 @@ function updateNavBadges(unreadByCategory = {}) {
 
 function applyNotificationSnapshot(snapshot) {
     if (!snapshot) return;
+    const signature = JSON.stringify({
+        notifications: snapshot.notifications || [],
+        unreadByCategory: snapshot.unreadByCategory || {},
+        unreadCount: snapshot.unreadCount ?? null
+    });
+    if (signature === lastNotifSignature) return;
+    lastNotifSignature = signature;
+
     state.notifications = snapshot.notifications || [];
     updateNavBadges(snapshot.unreadByCategory || {});
     renderNotifications();
@@ -230,17 +239,31 @@ async function markEntityRead(category, entityId = null) {
 
 function initNotificationStream() {
     if (notifEventSource || typeof EventSource === "undefined") return;
-    notifEventSource = new EventSource(resolveApiUrl("/api/campus/notifications/stream"), {
+    let sseErrors = 0;
+    const source = new EventSource(resolveApiUrl("/api/campus/notifications/stream"), {
         withCredentials: Boolean(API_BASE_URL)
     });
-    notifEventSource.addEventListener("notifications", (evt) => {
+    notifEventSource = source;
+    source.addEventListener("notifications", (evt) => {
+        sseErrors = 0;
         try {
             const snapshot = JSON.parse(evt.data);
+            if (snapshot?.serverless) {
+                source.close();
+                if (notifEventSource === source) notifEventSource = null;
+            }
             applyNotificationSnapshot(snapshot);
         } catch {
             // Ignore malformed SSE payload
         }
     });
+    source.onerror = () => {
+        sseErrors += 1;
+        if (sseErrors >= 2 || source.readyState === EventSource.CLOSED) {
+            source.close();
+            if (notifEventSource === source) notifEventSource = null;
+        }
+    };
 }
 
 async function loadOverview() {
@@ -344,7 +367,7 @@ async function loadOverview() {
             const mem = data.memory && typeof data.memory === "object" ? data.memory : {};
             state.memory = mem;
 
-            if (mem.theme) {
+            if (mem.theme && !localStorage.getItem("campusflow_theme")) {
                 setTheme(mem.theme, "themeToggleBtn");
             }
             if (mem.noticeFilter && typeof mem.noticeFilter === "object") {
