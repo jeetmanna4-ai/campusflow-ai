@@ -5,22 +5,22 @@
     --g-green: #34a853;
     --g-spectrum: linear-gradient(90deg, #4285f4 0%, #ea4335 34%, #fbbc05 68%, #34a853 100%);
 
-    --bg-canvas: #f4f7fc;
+    --bg-canvas: #dfeaff;
     --bg-gradient:
-        radial-gradient(circle at 8% 10%, rgba(66, 133, 244, 0.14), transparent 36%),
-        radial-gradient(circle at 92% 10%, rgba(234, 67, 53, 0.10), transparent 34%),
-        radial-gradient(circle at 88% 88%, rgba(52, 168, 83, 0.12), transparent 36%),
-        radial-gradient(circle at 16% 88%, rgba(251, 188, 5, 0.11), transparent 36%),
-        linear-gradient(160deg, #ffffff 0%, #f3f7ff 52%, #f4fbf6 100%);
+        radial-gradient(circle at 8% 10%, rgba(66, 133, 244, 0.40), transparent 40%),
+        radial-gradient(circle at 92% 10%, rgba(234, 67, 53, 0.34), transparent 38%),
+        radial-gradient(circle at 88% 88%, rgba(52, 168, 83, 0.38), transparent 40%),
+        radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.36), transparent 40%),
+        linear-gradient(135deg, #d2e3fc 0%, #fad2cf 34%, #feefc3 68%, #ceead6 100%);
 
-    --surface-white: rgba(255, 255, 255, 0.92);
-    --surface-solid: #ffffff;
-    --surface-soft: #f6f9ff;
-    --surface-tint: #ebf3ff;
-    --input-bg: #ffffff;
+    --surface-white: rgba(235, 243, 255, 0.78);
+    --surface-solid: #e4eeff;
+    --surface-soft: #d7e5fd;
+    --surface-tint: #c6dafb;
+    --input-bg: #f1f6ff;
 
-    --border-soft: rgba(66, 133, 244, 0.18);
-    --border-strong: rgba(66, 133, 244, 0.45);
+    --border-soft: rgba(66, 133, 244, 0.34);
+    --border-strong: rgba(66, 133, 244, 0.66);
 
     --sky-500: #4285f4;
     --sky-600: #1a73e8;
@@ -57,20 +57,20 @@
 [data-theme="dark"] {
     --bg-canvas: #070b14;
     --bg-gradient:
-        radial-gradient(circle at 10% 10%, rgba(66, 133, 244, 0.22), transparent 38%),
-        radial-gradient(circle at 90% 12%, rgba(234, 67, 53, 0.16), transparent 36%),
-        radial-gradient(circle at 86% 88%, rgba(52, 168, 83, 0.17), transparent 38%),
-        radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.13), transparent 36%),
-        linear-gradient(160deg, #060a12 0%, #0b1324 54%, #09181c 100%);
+        radial-gradient(circle at 10% 10%, rgba(66, 133, 244, 0.34), transparent 42%),
+        radial-gradient(circle at 90% 12%, rgba(234, 67, 53, 0.28), transparent 40%),
+        radial-gradient(circle at 86% 88%, rgba(52, 168, 83, 0.30), transparent 42%),
+        radial-gradient(circle at 14% 88%, rgba(251, 188, 5, 0.26), transparent 40%),
+        linear-gradient(145deg, #071126 0%, #141029 36%, #131c2e 68%, #071f1a 100%);
 
-    --surface-white: rgba(14, 23, 42, 0.88);
-    --surface-solid: #111c33;
-    --surface-soft: #162440;
-    --surface-tint: #1b2d50;
-    --input-bg: #0b1426;
+    --surface-white: rgba(15, 26, 48, 0.80);
+    --surface-solid: #111f3b;
+    --surface-soft: #17294d;
+    --surface-tint: #1d335e;
+    --input-bg: #0c162b;
 
-    --border-soft: rgba(96, 165, 250, 0.22);
-    --border-strong: rgba(251, 188, 5, 0.42);
+    --border-soft: rgba(102, 157, 246, 0.34);
+    --border-strong: rgba(251, 188, 5, 0.56);
 
     --sky-500: #669df6;
     --sky-600: #8ab4f8;
@@ -133,13 +133,21 @@ textarea:focus-visible {
 }
 
 .card-3d {
-    background: var(--surface-white);
-    border: 1px solid var(--border-soft);
+    background:
+        linear-gradient(135deg, rgba(66, 133, 244, 0.15) 0%, rgba(234, 67, 53, 0.10) 34%, rgba(251, 188, 5, 0.13) 68%, rgba(52, 168, 83, 0.15) 100%),
+        var(--surface-white);
+    border: 1.5px solid var(--border-soft);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
     box-shadow: var(--shadow-3d);
     border-radius: var(--radius-md);
     transition: transform var(--ease), box-shadow var(--ease), border-color var(--ease), background var(--ease);
+}
+
+[data-theme="dark"] .card-3d {
+    background:
+        linear-gradient(135deg, rgba(66, 133, 244, 0.18) 0%, rgba(234, 67, 53, 0.12) 34%, rgba(251, 188, 5, 0.13) 68%, rgba(52, 168, 83, 0.17) 100%),
+        var(--surface-white);
 }
 
 .card-3d-hover:hover {
@@ -274,9 +282,9 @@ textarea:focus-visible {
 }
 
 .pill-cyan {
-    border-color: rgba(66, 133, 244, 0.38);
-    background: rgba(66, 133, 244, 0.12);
-    color: #1a73e8;
+    border-color: rgba(66, 133, 244, 0.62);
+    background: rgba(66, 133, 244, 0.24);
+    color: #174ea6;
 }
 
 [data-theme="dark"] .pill-cyan {
@@ -284,9 +292,9 @@ textarea:focus-visible {
 }
 
 .pill-sky {
-    border-color: rgba(66, 133, 244, 0.38);
-    background: rgba(66, 133, 244, 0.14);
-    color: #1967d2;
+    border-color: rgba(66, 133, 244, 0.64);
+    background: rgba(66, 133, 244, 0.26);
+    color: #174ea6;
 }
 
 [data-theme="dark"] .pill-sky {
@@ -294,9 +302,9 @@ textarea:focus-visible {
 }
 
 .pill-emerald {
-    border-color: rgba(52, 168, 83, 0.42);
-    background: rgba(52, 168, 83, 0.14);
-    color: #137333;
+    border-color: rgba(52, 168, 83, 0.66);
+    background: rgba(52, 168, 83, 0.26);
+    color: #0d652d;
 }
 
 [data-theme="dark"] .pill-emerald {
@@ -304,9 +312,9 @@ textarea:focus-visible {
 }
 
 .pill-amber {
-    border-color: rgba(251, 188, 5, 0.5);
-    background: rgba(251, 188, 5, 0.16);
-    color: #b06000;
+    border-color: rgba(251, 188, 5, 0.78);
+    background: rgba(251, 188, 5, 0.28);
+    color: #8f4900;
 }
 
 [data-theme="dark"] .pill-amber {
@@ -314,9 +322,9 @@ textarea:focus-visible {
 }
 
 .pill-rose {
-    border-color: rgba(234, 67, 53, 0.42);
-    background: rgba(234, 67, 53, 0.14);
-    color: #c5221f;
+    border-color: rgba(234, 67, 53, 0.66);
+    background: rgba(234, 67, 53, 0.26);
+    color: #a50e0e;
 }
 
 [data-theme="dark"] .pill-rose {
@@ -511,24 +519,24 @@ textarea:focus-visible {
 /* OVERVIEW DYNAMIC SCENARIO BACKDROPS (THEME-ADAPTIVE LIGHT & DARK) */
 
 .reel-scenario-stage {
-    background: linear-gradient(135deg, #ffffff 0%, #f1f7ff 52%, #ecfeff 100%);
+    background: linear-gradient(135deg, #c6dafb 0%, #f9cbc7 35%, #fde293 68%, #b7e4c7 100%);
     transition: background 600ms ease, border-color 300ms ease, box-shadow 300ms ease;
 }
 
 .reel-scenario-stage[data-scene-index="1"] {
-    background: linear-gradient(135deg, #ffffff 0%, #eef2ff 52%, #e0f2fe 100%);
+    background: linear-gradient(135deg, #aecbfa 0%, #f6aea9 52%, #fde293 100%);
 }
 
 .reel-scenario-stage[data-scene-index="2"] {
-    background: linear-gradient(135deg, #ffffff 0%, #ecfeff 50%, #eff6ff 100%);
+    background: linear-gradient(135deg, #fde293 0%, #a8dab5 50%, #aecbfa 100%);
 }
 
 .reel-scenario-stage[data-scene-index="3"] {
-    background: linear-gradient(135deg, #ffffff 0%, #f0fdf9 52%, #e0f2fe 100%);
+    background: linear-gradient(135deg, #a8dab5 0%, #aecbfa 52%, #f6aea9 100%);
 }
 
 .reel-scenario-stage .video-reel-hud {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.34) 62%, rgba(255, 255, 255, 0.78) 100%);
+    background: linear-gradient(180deg, rgba(232, 240, 254, 0.18) 0%, rgba(232, 240, 254, 0.50) 62%, rgba(226, 236, 255, 0.84) 100%);
     color: var(--text-primary);
 }
 
@@ -623,13 +631,13 @@ textarea:focus-visible {
 .reel-scenario-orb {
     position: absolute;
     border-radius: 50%;
-    filter: blur(42px);
-    opacity: 0.42;
+    filter: blur(40px);
+    opacity: 0.72;
     transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1), background 900ms ease;
 }
 
 [data-theme="dark"] .reel-scenario-orb {
-    opacity: 0.55;
+    opacity: 0.78;
 }
 
 .reel-scenario-orb.orb-a {
@@ -637,7 +645,7 @@ textarea:focus-visible {
     height: 260px;
     top: -60px;
     right: -30px;
-    background: radial-gradient(circle, #38bdf8, transparent 70%);
+    background: radial-gradient(circle, #4285f4, transparent 70%);
 }
 
 .reel-scenario-orb.orb-b {
@@ -645,22 +653,22 @@ textarea:focus-visible {
     height: 220px;
     bottom: -70px;
     left: 12%;
-    background: radial-gradient(circle, #2dd4bf, transparent 70%);
+    background: radial-gradient(circle, #34a853, transparent 70%);
 }
 
 .reel-scenario-stage[data-scene-index="1"] .orb-a {
     transform: translate(-180px, 35px) scale(1.15);
-    background: radial-gradient(circle, #818cf8, transparent 70%);
+    background: radial-gradient(circle, #ea4335, transparent 70%);
 }
 
 .reel-scenario-stage[data-scene-index="2"] .orb-a {
     transform: translate(-90px, 60px) scale(1.2);
-    background: radial-gradient(circle, #22d3ee, transparent 70%);
+    background: radial-gradient(circle, #fbbc05, transparent 70%);
 }
 
 .reel-scenario-stage[data-scene-index="3"] .orb-b {
     transform: translate(220px, -45px) scale(1.25);
-    background: radial-gradient(circle, #34d399, transparent 70%);
+    background: radial-gradient(circle, #34a853, transparent 70%);
 }
 
 .reel-rgpv-watermark {

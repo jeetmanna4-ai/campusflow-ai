@@ -149,8 +149,10 @@
     position: relative;
     padding: 22px;
     border-radius: var(--radius-lg);
-    background: var(--surface-white);
-    border: 1px solid var(--border-soft);
+    background:
+        linear-gradient(135deg, rgba(66, 133, 244, 0.22), rgba(234, 67, 53, 0.14), rgba(251, 188, 5, 0.18), rgba(52, 168, 83, 0.22)),
+        var(--surface-white);
+    border: 1.5px solid var(--border-soft);
     box-shadow: var(--shadow-3d);
     overflow: hidden;
 }
@@ -164,12 +166,29 @@
 
 .mini-3d-tile {
     background: var(--surface-solid);
-    border: 1px solid var(--border-soft);
+    border: 1.5px solid var(--border-soft);
     border-radius: 14px;
     padding: 14px;
-    box-shadow: 0 12px 24px -10px rgba(2, 132, 199, 0.16);
+    box-shadow: 0 12px 24px -10px rgba(66, 133, 244, 0.24);
     animation: float3d 5s ease-in-out infinite;
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 240ms ease, box-shadow 240ms ease;
+}
+
+.mini-3d-tile:nth-child(1) {
+    background: linear-gradient(145deg, rgba(66, 133, 244, 0.24), var(--surface-solid));
+    border-color: rgba(66, 133, 244, 0.56);
+}
+.mini-3d-tile:nth-child(2) {
+    background: linear-gradient(145deg, rgba(234, 67, 53, 0.22), var(--surface-solid));
+    border-color: rgba(234, 67, 53, 0.54);
+}
+.mini-3d-tile:nth-child(3) {
+    background: linear-gradient(145deg, rgba(251, 188, 5, 0.26), var(--surface-solid));
+    border-color: rgba(251, 188, 5, 0.64);
+}
+.mini-3d-tile:nth-child(4) {
+    background: linear-gradient(145deg, rgba(52, 168, 83, 0.24), var(--surface-solid));
+    border-color: rgba(52, 168, 83, 0.56);
 }
 
 .mini-3d-tile:hover {
@@ -229,10 +248,10 @@
 }
 
 .auth-tab-btn.active {
-    background: linear-gradient(135deg, rgba(66, 133, 244, 0.14), rgba(52, 168, 83, 0.10), rgba(251, 188, 5, 0.08));
+    background: linear-gradient(135deg, rgba(66, 133, 244, 0.26), rgba(234, 67, 53, 0.16), rgba(251, 188, 5, 0.20), rgba(52, 168, 83, 0.24));
     color: var(--sky-600);
-    box-shadow: 0 4px 12px rgba(66, 133, 244, 0.16);
-    border: 1px solid var(--border-strong);
+    box-shadow: 0 4px 12px rgba(66, 133, 244, 0.26);
+    border: 1.5px solid var(--border-strong);
 }
 
 .form-grid-2 {
