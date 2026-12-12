@@ -713,6 +713,7 @@ router.put("/profile", requireAuthApi, (req, res, next) => {
                 ? validateAvatarDataUrl(body.avatarDataUrl)
                 : existing.avatar_data_url;
 
+        const lockedCollegeName = existing.college_name || "JNCT College";
         const now = new Date().toISOString();
         db.prepare(`
             UPDATE users SET
@@ -737,7 +738,7 @@ router.put("/profile", requireAuthApi, (req, res, next) => {
         `).run(
             fullName,
             typeof body.phone === "string" ? body.phone.trim() || null : existing.phone,
-            typeof body.collegeName === "string" ? body.collegeName.trim() : existing.college_name,
+            lockedCollegeName,
             typeof body.department === "string" ? body.department.trim() : existing.department,
             typeof body.academicYear === "string" ? body.academicYear.trim() : existing.academic_year,
             typeof body.semester === "string" ? body.semester.trim() : existing.semester,

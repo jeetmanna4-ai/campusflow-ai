@@ -2668,15 +2668,15 @@ async function loadProfileAndHistory() {
         renderAvatarElement(document.getElementById("profAvatarPreview"), state.user);
         document.getElementById("profName").value = state.user.fullName || "";
         document.getElementById("profPhone").value = state.user.phone || "";
-        document.getElementById("profCollege").value = state.user.collegeName || "";
+        document.getElementById("profCollege").value = state.user.collegeName || "JNCT College";
         setSelectFieldValue("profDept", state.user.department, "CSE");
         setSelectFieldValue("profYear", state.user.academicYear, "2nd Year");
         setSelectFieldValue("profSem", state.user.semester, "Semester 4");
         setSelectFieldValue("profSection", state.user.section, "A");
-        document.getElementById("profSkills").value = (state.user.skills || []).join(", ");
-        document.getElementById("profCareer").value = state.user.careerGoal || "";
-        document.getElementById("profHobbies").value = state.user.hobbies || "";
-        document.getElementById("profInterests").value = state.user.interests || "";
+        setSelectFieldValue("profSkills", (state.user.skills || []).join(", "), "C, C++, Data Structures");
+        setSelectFieldValue("profCareer", state.user.careerGoal, "Software Engineer / Full-Stack Developer");
+        setSelectFieldValue("profHobbies", state.user.hobbies, "Coding & Competitive Programming");
+        setSelectFieldValue("profInterests", state.user.interests, "Artificial Intelligence & Generative AI");
         document.getElementById("profPrivacyPublic").checked = state.user.privacyPublicProfile;
         document.getElementById("profPrivacyChallenge").checked = state.user.privacyOnlineChallenges;
     }
@@ -3127,7 +3127,6 @@ function collectProfilePayload({ includeAvatar = false } = {}) {
     const payload = {
         fullName: document.getElementById("profName").value,
         phone: document.getElementById("profPhone").value,
-        collegeName: document.getElementById("profCollege").value,
         department: document.getElementById("profDept").value,
         academicYear: document.getElementById("profYear").value,
         semester: document.getElementById("profSem").value,

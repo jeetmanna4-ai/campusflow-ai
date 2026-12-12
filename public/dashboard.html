@@ -1652,8 +1652,10 @@
                                     <input type="tel" id="profPhone">
                                 </div>
                                 <div>
-                                    <label for="profCollege">College Name</label>
-                                    <input type="text" id="profCollege">
+                                    <label for="profCollege">College Name (Fixed / Non-Editable)</label>
+                                    <input type="text" id="profCollege" value="JNCT College" readonly aria-readonly="true"
+                                        title="Official institution name cannot be edited"
+                                        style="cursor:not-allowed; opacity:0.82; background:var(--surface-soft);">
                                 </div>
                             </div>
                             <div class="grid-4">
@@ -1667,6 +1669,8 @@
                                         <option value="Mechanical">Mechanical</option>
                                         <option value="Civil">Civil</option>
                                         <option value="Electrical">Electrical</option>
+                                        <option value="Data Science">Data Science</option>
+                                        <option value="Cyber Security">Cyber Security</option>
                                         <option value="Other">Other</option>
                                     </select>
                                 </div>
@@ -1699,27 +1703,79 @@
                                         <option value="B">B</option>
                                         <option value="C">C</option>
                                         <option value="D">D</option>
+                                        <option value="E">E</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="grid-2">
                                 <div>
-                                    <label for="profSkills">Skills (comma-separated)</label>
-                                    <input type="text" id="profSkills">
+                                    <label for="profSkills">Skills</label>
+                                    <select id="profSkills">
+                                        <option value="C, C++, Data Structures">C, C++, Data Structures</option>
+                                        <option value="Python, Machine Learning, SQL">Python, Machine Learning, SQL</option>
+                                        <option value="Java, OOP, DBMS, Algorithms">Java, OOP, DBMS, Algorithms</option>
+                                        <option value="HTML, CSS, JavaScript, React">HTML, CSS, JavaScript, React</option>
+                                        <option value="Node.js, Express, REST APIs, Git">Node.js, Express, REST APIs, Git</option>
+                                        <option value="Cybersecurity, Linux, Computer Networks">Cybersecurity, Linux, Computer Networks</option>
+                                        <option value="Cloud Computing, Docker, DevOps">Cloud Computing, Docker, DevOps</option>
+                                        <option value="Embedded Systems, IoT, Verilog">Embedded Systems, IoT, Verilog</option>
+                                        <option value="MATLAB, Simulink, Power Systems">MATLAB, Simulink, Power Systems</option>
+                                        <option value="AutoCAD, SolidWorks, ANSYS">AutoCAD, SolidWorks, ANSYS</option>
+                                        <option value="AutoCAD, STAAD Pro, Surveying">AutoCAD, STAAD Pro, Surveying</option>
+                                        <option value="Communication, Problem Solving, Teamwork">Communication, Problem Solving, Teamwork</option>
+                                    </select>
                                 </div>
                                 <div>
                                     <label for="profCareer">Preferred Career Field</label>
-                                    <input type="text" id="profCareer">
+                                    <select id="profCareer">
+                                        <option value="Software Engineer / Full-Stack Developer">Software Engineer / Full-Stack Developer</option>
+                                        <option value="AI / Machine Learning Engineer">AI / Machine Learning Engineer</option>
+                                        <option value="Data Scientist / Data Analyst">Data Scientist / Data Analyst</option>
+                                        <option value="Cybersecurity Analyst">Cybersecurity Analyst</option>
+                                        <option value="Cloud / DevOps Engineer">Cloud / DevOps Engineer</option>
+                                        <option value="Backend / Systems Engineer">Backend / Systems Engineer</option>
+                                        <option value="Embedded / VLSI Hardware Engineer">Embedded / VLSI Hardware Engineer</option>
+                                        <option value="Core Mechanical / Automotive Engineer">Core Mechanical / Automotive Engineer</option>
+                                        <option value="Civil / Structural Design Engineer">Civil / Structural Design Engineer</option>
+                                        <option value="Electrical / Power Systems Engineer">Electrical / Power Systems Engineer</option>
+                                        <option value="GATE / Higher Studies (M.Tech / MS)">GATE / Higher Studies (M.Tech / MS)</option>
+                                        <option value="Civil Services / PSU / Government Sector">Civil Services / PSU / Government Sector</option>
+                                        <option value="Tech Startup Founder / Product Manager">Tech Startup Founder / Product Manager</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="grid-2">
                                 <div>
                                     <label for="profHobbies">Hobbies</label>
-                                    <input type="text" id="profHobbies">
+                                    <select id="profHobbies">
+                                        <option value="Coding &amp; Competitive Programming">Coding &amp; Competitive Programming</option>
+                                        <option value="Reading Tech &amp; Science Books">Reading Tech &amp; Science Books</option>
+                                        <option value="Photography &amp; Videography">Photography &amp; Videography</option>
+                                        <option value="Chess &amp; Strategy Games">Chess &amp; Strategy Games</option>
+                                        <option value="Cricket, Football &amp; Athletics">Cricket, Football &amp; Athletics</option>
+                                        <option value="Music, Singing &amp; Instruments">Music, Singing &amp; Instruments</option>
+                                        <option value="Sketching, Design &amp; Digital Art">Sketching, Design &amp; Digital Art</option>
+                                        <option value="Gaming &amp; Esports">Gaming &amp; Esports</option>
+                                        <option value="Blogging &amp; Public Speaking">Blogging &amp; Public Speaking</option>
+                                        <option value="Electronics &amp; DIY Robotics">Electronics &amp; DIY Robotics</option>
+                                    </select>
                                 </div>
                                 <div>
                                     <label for="profInterests">Areas of Interest</label>
-                                    <input type="text" id="profInterests">
+                                    <select id="profInterests">
+                                        <option value="Artificial Intelligence &amp; Generative AI">Artificial Intelligence &amp; Generative AI</option>
+                                        <option value="Web &amp; Mobile App Development">Web &amp; Mobile App Development</option>
+                                        <option value="Data Science &amp; Analytics">Data Science &amp; Analytics</option>
+                                        <option value="Competitive Programming &amp; Algorithms">Competitive Programming &amp; Algorithms</option>
+                                        <option value="Cybersecurity &amp; Ethical Hacking">Cybersecurity &amp; Ethical Hacking</option>
+                                        <option value="Cloud Computing &amp; Distributed Systems">Cloud Computing &amp; Distributed Systems</option>
+                                        <option value="Robotics, IoT &amp; Embedded Systems">Robotics, IoT &amp; Embedded Systems</option>
+                                        <option value="VLSI &amp; Communication Systems">VLSI &amp; Communication Systems</option>
+                                        <option value="Renewable Energy &amp; Smart Grids">Renewable Energy &amp; Smart Grids</option>
+                                        <option value="CAD/CAM, Manufacturing &amp; EVs">CAD/CAM, Manufacturing &amp; EVs</option>
+                                        <option value="Smart Infrastructure &amp; Green Construction">Smart Infrastructure &amp; Green Construction</option>
+                                        <option value="Entrepreneurship &amp; Innovation">Entrepreneurship &amp; Innovation</option>
+                                    </select>
                                 </div>
                             </div>
                             <div class="grid-2">
